@@ -1,0 +1,20 @@
+# OyG 1957: costo final de obra
+
+Ortega y Gasset 1957, CABA. Korn Desarrolla. Informe final, diciembre 2026.
+
+**Costo final de obra: USD 2.823.956** (USD 1.873 por m² vendible, +11,9 % sobre el target de USD 2.524.596).
+
+## Contenido
+
+- `index.html`: tablero interactivo. Se abre en cualquier navegador, sin conexión.
+- `informes/OyG1957_Informe_Final.pdf`: informe final de 3 páginas.
+- `informes/OyG1957_Listado_de_gastos.xlsx`: costo final, proveedores por rubro y detalle de pagos.
+- `informes/OyG1957_Contabilidad_vs_Cash.xlsx`: comparación entre la contabilidad y el Cash, pago por pago.
+
+## Fuentes
+
+- 2023 a 2025: Libro Mayor, cada pago al dólar blue venta del día.
+- Enero a julio 2026: Cash OyG. También el proyecto de Saenz anterior a 2023 y los pagos de diciembre de 2025 que faltan en el Libro Mayor.
+- Agosto a diciembre 2026: programación de pagos y lista de movimientos.
+
+USD con IVA cuando hubo factura. No incluye el fondo de equipamiento (USD 50.333).
