@@ -106,6 +106,8 @@ html{scroll-padding-top:72px}
 .tg .bar div{position:absolute;inset:3px auto 3px 0;border-radius:4px;border:1px solid}
 .tg .bar s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
 .tg .d{text-align:right;font-weight:600}
+.tgt{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6.5em;gap:4px 10px;align-items:center;font-size:14px;padding:10px 0 12px;margin-bottom:10px;border-bottom:1px solid var(--line,#e6dcc3)}
+.tgt b{font-weight:700}.tgt .bar{position:relative;height:30px}.tgt .bar div{position:absolute;inset:3px auto 3px 0;border-radius:4px;background:var(--gold,#a07a2c)}.tgt .bar s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}.tgt .bar em{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:var(--bg);font-weight:600;white-space:nowrap}.tgt .d{text-align:right;font-weight:700}.tgs{grid-column:1/-1;margin:0;color:var(--mute);font-size:14px}.tgs b{color:var(--ink)}
 .leg{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-bottom:10px;flex-wrap:wrap}
 .leg s{display:inline-block;width:2px;height:14px;background:var(--ink);vertical-align:middle;margin-right:6px}
 #flow{width:100%;height:300px;display:block}
@@ -130,6 +132,7 @@ html{scroll-padding-top:72px}
   <div class="card">
     <h2>Costo contra target por grupo (USD)</h2>
     <div class="leg"><span><s></s>Target del Cash</span><span>Barra: costo real, en el color del grupo. Tocá un grupo para filtrar.</span></div>
+    <div class="tgt" id="tgT"></div>
     <div class="tg num" id="tg"></div>
   </div>
 </section>
@@ -244,7 +247,9 @@ function target(){
   const mx=Math.max(...G.map(g=>Math.max(by[g.n]||0,timeF?0:g.t)));
   $('tg').innerHTML=[...G].sort((a,b)=>(by[b.n]||0)-(by[a.n]||0)).map(g=>{const v=by[g.n]||0,dv=v-g.t,on=st.on.has(g.n);
     return `<button class="n" type="button" data-solo="${esc(g.n)}" style="opacity:${on?1:.45}">${esc(g.n)}</button><div class="bar" title="${esc(g.n)}: USD ${f0(v)}${g.t?' · target '+f0(g.t):''}"><div style="width:${v/mx*100}%;background:${g.c};border-color:${g.d};opacity:${on?1:.45}"></div>${!timeF&&g.t?`<s style="left:${g.t/mx*100}%"></s>`:''}</div><span class="d" style="color:${timeF?'var(--ink)':dv>0?'var(--neg)':'var(--pos)'}">${timeF?f0(v):(dv>0?'+':'−')+f0(Math.abs(dv))}</span>`}).join('');
-  $('tg').previousElementSibling.querySelector('span').style.display=timeF?'none':'';
+  $('tgT').previousElementSibling.querySelector('span').style.display=timeF?'none':'';
+  const tot=G.reduce((a,g)=>a+(by[g.n]||0),0),tt=TGT,mt=Math.max(tot,timeF?0:tt),dt=tot-tt;
+  $('tgT').innerHTML=`<b>Total de obra</b><div class="bar" title="Total: USD ${f0(tot)}${timeF?'':' · target USD '+f0(tt)}"><div style="width:${tot/mt*100}%"></div>${timeF?'':`<s style="left:${tt/mt*100}%"></s>`}</div><span class="d" style="color:${timeF?'var(--ink)':dt>0?'var(--neg)':'var(--pos)'}">${timeF?f0(tot):(dt>0?'+':'−')+f0(Math.abs(dt))}</span><p class="tgs">Real <b>USD ${f0(tot)}</b>${timeF?'':` · Target USD ${f0(tt)} · <b style="color:${dt>0?'var(--neg)':'var(--pos)'}">${dt>0?'+':'−'}${Math.abs(dt/tt*100).toLocaleString('es-AR',{maximumFractionDigits:1})} %</b>`}</p>`;
 }
 function flow(F){
   const svg=$('flow'),W=svg.clientWidth||600,H=300,L=52,B=26,T=10;
