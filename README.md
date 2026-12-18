@@ -2,7 +2,7 @@
 
 Ortega y Gasset 1957, CABA. Korn Desarrolla. Informe final, diciembre 2026.
 
-**Costo final de obra: USD 2.823.956** (USD 1.873 por m² vendible, +11,9 % sobre el target de USD 2.524.596).
+**Costo final de obra: USD 2.811.295** (USD 1.865 por m² vendible, +11,4 % sobre el target de USD 2.524.596).
 
 ## Contenido
 
