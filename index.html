@@ -46,6 +46,13 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--gold);outline-offse
 .nav a{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;color:var(--gold2);font-weight:600;font-size:14px;text-decoration:none}
 html{scroll-padding-top:72px}
 .hero figure{max-height:600px}
+.hk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.hk div{padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.hk div+div{border-left:1px solid var(--line)}
+.hk span{font-size:13px;color:var(--mute)}
+.hk b{font-size:clamp(20px,2.2vw,26px);white-space:nowrap;color:var(--gold2);font-weight:700;line-height:1.15}
+.hk em{font-style:normal;font-size:12.5px;color:var(--mute)}
+@media(max-width:520px){.hk{grid-template-columns:minmax(0,1fr)}.hk div+div{border-left:0;border-top:1px solid var(--line)}}
 .thm{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:var(--card);color:var(--gold2);font-weight:600;font-size:14px;padding:0 16px}
 .thm .sun{display:none}:root.dk .thm .sun{display:inline}:root.dk .thm .moon{display:none}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
@@ -59,7 +66,12 @@ html{scroll-padding-top:72px}
     <h1>Ortega y Gasset 1957 se terminó con un costo de USD 2.858.573</h1>
     <div class="rule"></div>
     <p class="lead">La obra está finalizada y pagada al 100 %. El costo quedó <b>13,2 % sobre el target</b> del Cash, sobre todo por el hormigón de Indio y Reggio, que no estaba presupuestado, y por albañilería.</p>
-    <div class="tags"><span>CABA</span><span>PB + 9 pisos</span><span>1.507,5 m² vendibles</span><span>Vivienda multifamiliar</span></div>
+    <div class="hk num">
+      <div><span>Costo total de obra</span><b id="hkT">USD 2.858.573</b><em>Pagado al 100 %</em></div>
+      <div><span>Por m² vendible</span><b id="hkV">USD 1.896</b><em>1.507,5 m² de venta</em></div>
+      <div><span>Por m² construido</span><b id="hkC">USD 1.383</b><em>2.066,99 m² de construcción</em></div>
+    </div>
+    <div class="tags"><span>CABA</span><span>PB + 9 pisos</span><span>Vivienda multifamiliar</span></div>
   </div>
   <figure><img class="f" src="assets/fachada.jpg" width="894" height="1400" alt="Render de la fachada del edificio Ortega y Gasset 1957" fetchpriority="high"><img class="s" src="assets/lifestyle-sello.svg" width="120" height="81" alt="Lifestyle"></figure>
 </section>
@@ -196,7 +208,7 @@ const D={"rows":[["Profesionales","3.1 Gestoría","Givot Laurant (Gregorio Parra
 const R=D.rows.map(r=>({g:r[0],ru:r[1],p:r[2],m:r[3],v:r[4],s:r[5]}));
 const G=D.groups.map(g=>({n:g[0],t:g[1],c:g[2],d:g[3]}));
 const GC=Object.fromEntries(G.map(g=>[g.n,g]));
-const M2=1507.5,TGT=2524596;
+const M2=1507.5,M2C=2066.99,TGT=2524596;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f0=v=>Math.round(v).toLocaleString('es-AR');
@@ -219,8 +231,8 @@ const full=()=>st.on.size===G.length&&!st.src&&!st.q&&st.from===months[0]&&st.to
 
 function kpis(F){
   const t=sum(F),f=full();
-  const k=f?[['Costo final de obra','USD '+f0(t),'Pagado al 100 %. Sin fondo de equipamiento'],['Costo por m² vendible','USD '+f0(t/M2),'Sobre 1.507,5 m²'],['Desvío contra target','+'+(t/TGT*100-100).toLocaleString('es-AR',{maximumFractionDigits:1})+' %','USD '+f0(t-TGT)+' sobre USD '+f0(TGT)],['Con respaldo contable','72 %','Libro Mayor y lista de movimientos']]
-  :[['Costo filtrado','USD '+f0(t),(t/TOT*100).toLocaleString('es-AR',{maximumFractionDigits:1})+' % del costo final'],['Por m² vendible','USD '+f0(t/M2),'Sobre 1.507,5 m²'],['Pagos','  '+F.length,new Set(F.map(r=>r.p)).size+' proveedores'],['Período',ml(st.from)+' a '+ml(st.to),st.src||'Todas las fuentes']];
+  const k=f?[['Desvío contra target','+'+(t/TGT*100-100).toLocaleString('es-AR',{maximumFractionDigits:1})+' %','USD '+f0(t-TGT)+' sobre USD '+f0(TGT)],['Target por m² vendible','USD '+f0(TGT/M2),'Real USD '+f0(t/M2)+': USD '+f0((t-TGT)/M2)+' más por m²'],['Target por m² construido','USD '+f0(TGT/M2C),'Real USD '+f0(t/M2C)+': USD '+f0((t-TGT)/M2C)+' más por m²'],['Con respaldo contable','72 %','Libro Mayor, lista de movimientos y factura HyT']]
+  :[['Costo filtrado','USD '+f0(t),(t/TOT*100).toLocaleString('es-AR',{maximumFractionDigits:1})+' % del costo final'],['Por m² vendible','USD '+f0(t/M2),'Sobre 1.507,5 m²'],['Por m² construido','USD '+f0(t/M2C),'Sobre 2.066,99 m²'],['Pagos',' '+F.length,new Set(F.map(r=>r.p)).size+' proveedores · '+ml(st.from)+' a '+ml(st.to)]];
   $('resumen').innerHTML=k.map(x=>`<div class="card kpi"><span>${x[0]}</span><b class="num">${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join('');
 }
 function chips(){
@@ -330,7 +342,8 @@ function scurve(F){
   const mxm=ms.reduce((a,m)=>(pm[m]||0)>(pm[a]||0)?m:a,ms[0]);
   $('sfig').innerHTML=[['25 % del costo',at(.25)],['50 % del costo',at(.5)],['75 % del costo',at(.75)],['Mes de mayor pago',`${ml(mxm)} · USD ${f0(pm[mxm]||0)}`]].map(a=>`<div>${a[0]}<b>${esc(a[1])}</b></div>`).join('');
 }
-function draw(){const F=R.filter(r=>pass(r));kpis(F);chips();target();scurve(F);
+function hk(){$('hkT').textContent='USD '+f0(TOT);$('hkV').textContent='USD '+f0(TOT/M2);$('hkC').textContent='USD '+f0(TOT/M2C)}
+function draw(){hk();const F=R.filter(r=>pass(r));kpis(F);chips();target();scurve(F);
   const v=st.view!=='p';$('vR').setAttribute('aria-pressed',v);$('vP').setAttribute('aria-pressed',!v);$('rubT').hidden=!v;$('prov').hidden=v;
   prov(F);if(v){rub(F);$('provT').textContent='Por rubro';$('provH').textContent='Tocá un grupo para plegarlo y un rubro para ver sus proveedores.';$('more').style.display='none'}else $('provH').textContent='Tocá un proveedor para ver sus rubros, meses y fuentes. Tocá un encabezado para ordenar.';
   srcs(F);save()}
