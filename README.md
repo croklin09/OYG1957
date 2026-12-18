@@ -6,7 +6,8 @@ Ortega y Gasset 1957, CABA. Korn Desarrolla. Informe final, diciembre 2026.
 
 ## Contenido
 
-- `index.html`: tablero interactivo. Se abre en cualquier navegador, sin conexión.
+- `index.html`: página del informe final, con tablero interactivo. Es un sitio estático: Vercel lo publica sin configuración.
+- `assets/`: logo Korn, sello Lifestyle y fachada, tomados del sitio del proyecto.
 - `informes/OyG1957_Informe_Final.pdf`: informe final de 3 páginas.
 - `informes/OyG1957_Listado_de_gastos.xlsx`: costo final, proveedores por rubro y detalle de pagos.
 - `informes/OyG1957_Contabilidad_vs_Cash.xlsx`: comparación entre la contabilidad y el Cash, pago por pago.
