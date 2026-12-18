@@ -98,7 +98,7 @@ html{scroll-padding-top:72px}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:8px 10px;border-radius:8px;display:none;z-index:9;max-width:260px}
 </style>
 <style>
-#scurve{width:100%;height:560px;display:block;touch-action:none}
+#scurve{width:100%;height:440px;display:block;touch-action:none}
 .sleg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-bottom:8px}
 .sleg i{display:inline-block;width:22px;height:0;border-top:3px solid var(--gold);vertical-align:middle;margin-right:6px}
 .sleg i.t{border-top:2px dashed var(--neg)}
@@ -108,7 +108,7 @@ html{scroll-padding-top:72px}
 </style>
 <section class="card" id="curva" style="margin-bottom:16px">
   <h2>Curva S y pagos por mes (USD)</h2>
-  <div class="sleg"><span><i></i>Pagado acumulado, real</span><span id="slegT"><i class="t"></i>Target del Cash</span><span>Abajo: pagado en cada mes, por grupo. Tocá o pasá el mouse para ver cada mes.</span></div>
+  <div class="top"><div class="sleg"><span><i></i>Acumulado real (eje izquierdo)</span><span id="slegT"><i class="t"></i>Target del Cash</span><span>Barras: pagado en cada mes por grupo (eje derecho)</span></div><div class="seg" role="group" aria-label="Vista del gráfico"><button id="ovB" type="button" aria-pressed="true">Un gráfico</button><button id="spB" type="button" aria-pressed="false">Dos paneles</button></div></div>
   <svg id="scurve" role="img" aria-label="Curva S del costo acumulado de la obra"></svg>
   <div class="sfig num" id="sfig"></div>
 </section>
@@ -203,7 +203,7 @@ const ml=m=>m==='2022'?'antes de 2023':ML[+m.slice(5)-1]+'-'+m.slice(2,4);
 const months=[...new Set(R.map(r=>r.m))].sort();
 const st={view:'r',cg:new Set(),or:new Set(),on:new Set(G.map(g=>g.n)),from:months[0],to:months.at(-1),src:'',q:'',sort:'v',dir:-1,all:false,open:null};
 try{Object.assign(st,JSON.parse(localStorage.getItem('oygTab')||'{}'),{on:new Set(JSON.parse(localStorage.getItem('oygTabOn')||'null')||G.map(g=>g.n))})}catch(e){}
-const save=()=>{try{localStorage.setItem('oygTab',JSON.stringify({view:st.view,from:st.from,to:st.to,src:st.src,q:st.q,sort:st.sort,dir:st.dir}));localStorage.setItem('oygTabOn',JSON.stringify([...st.on]))}catch(e){}};
+const save=()=>{try{localStorage.setItem('oygTab',JSON.stringify({ov:st.ov,view:st.view,from:st.from,to:st.to,src:st.src,q:st.q,sort:st.sort,dir:st.dir}));localStorage.setItem('oygTabOn',JSON.stringify([...st.on]))}catch(e){}};
 
 if(!months.includes(st.from))st.from=months[0];if(!months.includes(st.to))st.to=months.at(-1);
 $('from').innerHTML=$('to').innerHTML=months.map(m=>`<option value="${m}">${ml(m)}</option>`).join('');
@@ -287,7 +287,8 @@ function srcs(F){
   $('srcs').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([s,v])=>`<div><span class="small">${esc(s)}</span><b>USD ${f0(v)}</b><span class="small">${(v/t*100).toFixed(0)} % · ${esc(nt[s]||'')}</span></div>`).join('');
 }
 function scurve(F){
-  const svg=$('scurve'),W=svg.clientWidth||900,H=560,L=64,Rr=16,T=16,TB=330,G2=360,B=30;
+  const ov=st.ov!==false,svg=$('scurve'),W=svg.clientWidth||900,H=ov?440:560,L=64,Rr=ov?60:16,T=16,B=30,TB=ov?H-B:330,G2=ov?T+40:360;svg.style.height=H+'px';
+  $('ovB').setAttribute('aria-pressed',ov);$('spB').setAttribute('aria-pressed',!ov);
   const ms=months.filter(m=>m>=st.from&&m<=st.to),n=Math.max(ms.length,1);
   const pm={},pg={};F.forEach(r=>{pm[r.m]=(pm[r.m]||0)+r.v;const o=pg[r.m]||={};o[r.g]=(o[r.g]||0)+r.v});
   let acc=0;const cum=ms.map(m=>acc+=(pm[m]||0));const total=acc;
@@ -298,20 +299,20 @@ function scurve(F){
   const nice=m=>{const st_=Math.pow(10,Math.floor(Math.log10(m/4)));return [1,2,2.5,5,10].map(v=>v*st_).find(v=>m/v<=5)};
   const fmt=v=>v>=1e6?(v/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+' M':v>=1000?f0(v/1000)+' k':'0';
   const m1=Math.max(total,tgt,1)*1.1,y=v=>TB-(v/m1)*(TB-T);
-  const mxb=Math.max(1,...ms.map(m=>pm[m]||0))*1.1,yb=v=>H-B-(v/mxb)*(H-B-G2);
+  const mxb=Math.max(1,...ms.map(m=>pm[m]||0))*(ov?1.05:1.1),yb=v=>H-B-(v/mxb)*(H-B-G2);
   let s='';
   for(let v=0,k=nice(m1);v<=m1;v+=k)s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${fmt(v)}</text>`;
-  for(let v=0,k=nice(mxb);v<=mxb;v+=k)s+=`<line x1="${L}" x2="${W-Rr}" y1="${yb(v)}" y2="${yb(v)}" stroke="var(--line)"/><text x="${L-8}" y="${yb(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${fmt(v)}</text>`;
-  s+=`<text x="${L}" y="${TB+20}" font-size="12" font-weight="600" fill="var(--ink)">Acumulado arriba · pagado en cada mes abajo</text>`;
+  for(let v=0,k=nice(mxb);v<=mxb;v+=k)s+=ov?`<text x="${W-Rr+8}" y="${yb(v)+4}" font-size="11" fill="var(--mute)">${fmt(v)}</text>`:`<line x1="${L}" x2="${W-Rr}" y1="${yb(v)}" y2="${yb(v)}" stroke="var(--line)"/><text x="${L-8}" y="${yb(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${fmt(v)}</text>`;
+  s+=ov?`<text x="2" y="${T-2}" font-size="11" font-weight="600" fill="var(--gold2)">Acumulado</text><text x="${W-2}" y="${T-2}" text-anchor="end" font-size="11" font-weight="600" fill="var(--mute)">Mensual</text>`:`<text x="${L}" y="${TB+20}" font-size="12" font-weight="600" fill="var(--ink)">Acumulado arriba · pagado en cada mes abajo</text>`;
   const ev=Math.ceil(n/(W<500?3:9));
   ms.forEach((m,i)=>{if(i%ev===0)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="${i===0?'start':'middle'}" font-size="11" fill="var(--mute)">${m==='2022'?'< 2023':ml(m)}</text>`});
-  [['2024-04','Entra C y O'],['2026-07','Último mes del Cash']].forEach(([m,l])=>{const i=ms.indexOf(m);if(i<0)return;const rt=i>n*.7;
-    s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="2 4"/><text x="${x(i)+(rt?-5:5)}" y="${T+12}" text-anchor="${rt?'end':'start'}" font-size="11.5" fill="var(--mute)">${l}</text>`});
+  const sm=W<560;[['2024-04','Entra C y O'],['2026-07','Último mes del Cash']].forEach(([m,l])=>{const i=ms.indexOf(m);if(i<0)return;const rt=i>n*.7;
+    s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="2 4"/>`;if(!sm)s+=`<text x="${x(i)+(rt?-5:5)}" y="${T+12}" text-anchor="${rt?'end':'start'}" font-size="11.5" fill="var(--mute)">${l}</text>`});
   const bw=Math.max(2,cw*.7);
   ms.forEach((m,i)=>{let a=0;const o=pg[m]||{};G.forEach(g=>{const v=o[g.n];if(!v)return;const h=(v/mxb)*(H-B-G2);
-    s+=`<rect x="${x(i)-bw/2}" y="${yb(a+v)}" width="${bw}" height="${Math.max(h-1,.5)}" rx="${bw>6?2:0}" fill="${g.c}" stroke="${g.d}" stroke-width=".5"/>`;a+=v})});
-  if(tgt){s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(tgt)}" y2="${y(tgt)}" stroke="var(--neg)" stroke-width="1.5" stroke-dasharray="6 5"/><text x="${L+6}" y="${y(tgt)-7}" font-size="12" fill="var(--neg)">Target USD ${f0(tgt)}</text>`;
-    const k=cum.findIndex(c=>c>tgt);if(k>=0)s+=`<circle cx="${x(k)}" cy="${y(cum[k])}" r="5" fill="var(--neg)"/><text x="${x(k)-8}" y="${y(cum[k])-10}" text-anchor="end" font-size="12" font-weight="600" fill="var(--neg)">Supera el target en ${ml(ms[k])}</text>`;}
+    s+=`<rect opacity="${ov?.75:1}" x="${x(i)-bw/2}" y="${yb(a+v)}" width="${bw}" height="${Math.max(h-1,.5)}" rx="${bw>6?2:0}" fill="${g.c}" stroke="${g.d}" stroke-width=".5"/>`;a+=v})});
+  if(tgt){s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(tgt)}" y2="${y(tgt)}" stroke="var(--neg)" stroke-width="1.5" stroke-dasharray="6 5"/><text x="${L+6}" y="${y(tgt)+(sm?16:-7)}" font-size="12" fill="var(--neg)">Target ${sm?'':'USD '}${f0(tgt)}</text>`;
+    const k=cum.findIndex(c=>c>tgt);if(k>=0)s+=`<circle cx="${x(k)}" cy="${y(cum[k])}" r="5" fill="var(--neg)"/><text x="${x(k)-8}" y="${y(cum[k])-10}" text-anchor="end" font-size="12" font-weight="600" fill="var(--neg)">${sm?'':'Supera el target en '+ml(ms[k])}</text>`;}
   const pts=cum.map((c,i)=>`${x(i)},${y(c)}`).join(' ');
   s+=`<polygon points="${x(0)},${y(0)} ${pts} ${x(n-1)},${y(0)}" fill="var(--gold)" opacity=".13"/><polyline points="${pts}" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linejoin="round"/>`;
   s+=`<circle cx="${x(n-1)}" cy="${y(total)}" r="5" fill="var(--gold2)"/><text x="${x(n-1)-8}" y="${y(total)-12}" text-anchor="end" font-size="13" font-weight="700" fill="var(--ink)">USD ${f0(total)}</text>`;
@@ -340,6 +341,7 @@ $('to').onchange=e=>{st.to=e.target.value;if(st.to<st.from){st.from=st.to;$('fro
 $('src').onchange=e=>{st.src=e.target.value;draw()};
 $('q').oninput=e=>{st.q=e.target.value.trim();draw()};
 $('reset').onclick=()=>{Object.assign(st,{on:new Set(G.map(g=>g.n)),from:months[0],to:months.at(-1),src:'',q:'',open:null});$('from').value=st.from;$('to').value=st.to;$('src').value='';$('q').value='';draw()};
+$('ovB').onclick=()=>{st.ov=true;draw()};$('spB').onclick=()=>{st.ov=false;draw()};
 $('vR').onclick=()=>{st.view='r';draw()};$('vP').onclick=()=>{st.view='p';draw()};
 $('rubT').onclick=e=>{const g=e.target.closest('[data-cg]'),u=e.target.closest('[data-ru]');if(g){const k=g.dataset.cg;st.cg.has(k)?st.cg.delete(k):st.cg.add(k);draw()}else if(u){const k=u.dataset.ru;st.or.has(k)?st.or.delete(k):st.or.add(k);draw()}};
 $('more').onclick=()=>{st.all=!st.all;draw()};
