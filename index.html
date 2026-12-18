@@ -41,7 +41,8 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--gold);outline-offse
 .hero figure{margin:0;position:relative;border-radius:24px;overflow:hidden;box-shadow:0 12px 32px rgba(46,43,34,.14);min-height:320px}
 .hero figure img.f{width:100%;height:100%;object-fit:cover;display:block}
 .hero figure img.s{position:absolute;left:18px;bottom:16px;width:120px;height:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
-.nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+.nav{display:flex;gap:8px;margin:0 0 18px;background:var(--bg);padding:10px 0;overflow-x:auto}.nav a{flex:none}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5;flex-wrap:wrap}}
 .nav a{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;color:var(--gold2);font-weight:600;font-size:14px;text-decoration:none}
 html{scroll-padding-top:72px}
 .hero figure{max-height:600px}
@@ -60,7 +61,7 @@ html{scroll-padding-top:72px}
   </div>
   <figure><img class="f" src="assets/fachada.jpg" width="894" height="1400" alt="Render de la fachada del edificio Ortega y Gasset 1957" fetchpriority="high"><img class="s" src="assets/lifestyle-sello.svg" width="120" height="81" alt="Lifestyle"></figure>
 </section>
-<nav class="nav" aria-label="Secciones"><a href="#resumen">Resumen</a><a href="#curva">Curva S</a><a href="#rubros">Rubros y pagos</a><a href="#proveedores">Rubros y proveedores</a><a href="#fuentes">Fuentes</a><a href="#documentos">Documentos</a></nav>
+<nav class="nav" aria-label="Secciones"><a href="#resumen">Resumen</a><a href="#curva">Curva S</a><a href="#rubros">Desvío por grupo</a><a href="#proveedores">Rubros y proveedores</a><a href="#fuentes">Fuentes</a><a href="#documentos">Documentos</a></nav>
 <section class="kpis" id="resumen" style="scroll-margin-top:72px"></section>
 
 <style>
@@ -97,7 +98,7 @@ html{scroll-padding-top:72px}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:8px 10px;border-radius:8px;display:none;z-index:9;max-width:260px}
 </style>
 <style>
-#scurve{width:100%;height:380px;display:block;touch-action:none}
+#scurve{width:100%;height:560px;display:block;touch-action:none}
 .sleg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-bottom:8px}
 .sleg i{display:inline-block;width:22px;height:0;border-top:3px solid var(--gold);vertical-align:middle;margin-right:6px}
 .sleg i.t{border-top:2px dashed var(--neg)}
@@ -106,21 +107,16 @@ html{scroll-padding-top:72px}
 .sfig b{display:block;font-size:19px;color:var(--ink)}
 </style>
 <section class="card" id="curva" style="margin-bottom:16px">
-  <h2>Curva S: costo acumulado (USD)</h2>
-  <div class="sleg"><span><i></i>Pagado acumulado, real</span><span id="slegT"><i class="t"></i>Target del Cash</span><span>Tocá o pasá el mouse por la curva para ver cada mes.</span></div>
+  <h2>Curva S y pagos por mes (USD)</h2>
+  <div class="sleg"><span><i></i>Pagado acumulado, real</span><span id="slegT"><i class="t"></i>Target del Cash</span><span>Abajo: pagado en cada mes, por grupo. Tocá o pasá el mouse para ver cada mes.</span></div>
   <svg id="scurve" role="img" aria-label="Curva S del costo acumulado de la obra"></svg>
   <div class="sfig num" id="sfig"></div>
 </section>
-<section class="grid2" id="rubros">
+<section id="rubros" style="margin-bottom:16px">
   <div class="card">
     <h2>Costo contra target por grupo (USD)</h2>
     <div class="leg"><span><s></s>Target del Cash</span><span>Barra: costo real, en el color del grupo. Tocá un grupo para filtrar.</span></div>
     <div class="tg num" id="tg"></div>
-  </div>
-  <div class="card">
-    <h2 id="flowT">Pagos por mes (USD)</h2>
-    <div class="small" id="flowN" style="margin-bottom:6px"></div>
-    <svg id="flow" role="img" aria-label="Pagos por mes, apilados por grupo"></svg>
   </div>
 </section>
 <div id="tip"></div>
@@ -291,39 +287,47 @@ function srcs(F){
   $('srcs').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([s,v])=>`<div><span class="small">${esc(s)}</span><b>USD ${f0(v)}</b><span class="small">${(v/t*100).toFixed(0)} % · ${esc(nt[s]||'')}</span></div>`).join('');
 }
 function scurve(F){
-  const svg=$('scurve'),W=svg.clientWidth||900,H=380,L=64,Rr=16,B=30,T=16;
-  const ms=months.filter(m=>m>=st.from&&m<=st.to);
-  const pm={};F.forEach(r=>pm[r.m]=(pm[r.m]||0)+r.v);
+  const svg=$('scurve'),W=svg.clientWidth||900,H=560,L=64,Rr=16,T=16,TB=330,G2=360,B=30;
+  const ms=months.filter(m=>m>=st.from&&m<=st.to),n=Math.max(ms.length,1);
+  const pm={},pg={};F.forEach(r=>{pm[r.m]=(pm[r.m]||0)+r.v;const o=pg[r.m]||={};o[r.g]=(o[r.g]||0)+r.v});
   let acc=0;const cum=ms.map(m=>acc+=(pm[m]||0));const total=acc;
   const tOk=!st.src&&!st.q&&st.from===months[0];
   const tgt=tOk?G.filter(g=>st.on.has(g.n)).reduce((s,g)=>s+g.t,0):0;
   $('slegT').style.display=tgt?'':'none';
-  const mx=Math.max(total,tgt,1)*1.1;
-  const step=Math.pow(10,Math.floor(Math.log10(mx/4))),tk=[1,2,2.5,5,10].map(x=>x*step).find(x=>mx/x<=6);
-  const x=i=>L+(ms.length>1?i/(ms.length-1):.5)*(W-L-Rr),y=v=>H-B-(v/mx)*(H-B-T);
+  const cw=(W-L-Rr)/n,x=i=>L+(i+.5)*cw;
+  const nice=m=>{const st_=Math.pow(10,Math.floor(Math.log10(m/4)));return [1,2,2.5,5,10].map(v=>v*st_).find(v=>m/v<=5)};
+  const fmt=v=>v>=1e6?(v/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+' M':v>=1000?f0(v/1000)+' k':'0';
+  const m1=Math.max(total,tgt,1)*1.1,y=v=>TB-(v/m1)*(TB-T);
+  const mxb=Math.max(1,...ms.map(m=>pm[m]||0))*1.1,yb=v=>H-B-(v/mxb)*(H-B-G2);
   let s='';
-  for(let v=0;v<=mx;v+=tk)s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v>=1e6?(v/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+' M':v>=1000?f0(v/1000)+' k':0}</text>`;
-  const ev=Math.ceil(ms.length/(W<500?4:9));
-  ms.forEach((m,i)=>{if(i%ev===0)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mute)">${ml(m)}</text>`});
-  const ev2=[['2024-04','Entra C y O'],['2026-07','Último mes del Cash']];
-  ev2.forEach(([m,l])=>{const i=ms.indexOf(m);if(i<0)return;s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="2 4"/><text x="${x(i)+(i>ms.length*.7?-5:5)}" y="${T+12}" text-anchor="${i>ms.length*.7?'end':'start'}" font-size="11.5" fill="var(--mute)">${l}</text>`});
+  for(let v=0,k=nice(m1);v<=m1;v+=k)s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${fmt(v)}</text>`;
+  for(let v=0,k=nice(mxb);v<=mxb;v+=k)s+=`<line x1="${L}" x2="${W-Rr}" y1="${yb(v)}" y2="${yb(v)}" stroke="var(--line)"/><text x="${L-8}" y="${yb(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${fmt(v)}</text>`;
+  s+=`<text x="${L}" y="${TB+20}" font-size="12" font-weight="600" fill="var(--ink)">Acumulado arriba · pagado en cada mes abajo</text>`;
+  const ev=Math.ceil(n/(W<500?3:9));
+  ms.forEach((m,i)=>{if(i%ev===0)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="${i===0?'start':'middle'}" font-size="11" fill="var(--mute)">${m==='2022'?'< 2023':ml(m)}</text>`});
+  [['2024-04','Entra C y O'],['2026-07','Último mes del Cash']].forEach(([m,l])=>{const i=ms.indexOf(m);if(i<0)return;const rt=i>n*.7;
+    s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="2 4"/><text x="${x(i)+(rt?-5:5)}" y="${T+12}" text-anchor="${rt?'end':'start'}" font-size="11.5" fill="var(--mute)">${l}</text>`});
+  const bw=Math.max(2,cw*.7);
+  ms.forEach((m,i)=>{let a=0;const o=pg[m]||{};G.forEach(g=>{const v=o[g.n];if(!v)return;const h=(v/mxb)*(H-B-G2);
+    s+=`<rect x="${x(i)-bw/2}" y="${yb(a+v)}" width="${bw}" height="${Math.max(h-1,.5)}" rx="${bw>6?2:0}" fill="${g.c}" stroke="${g.d}" stroke-width=".5"/>`;a+=v})});
   if(tgt){s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(tgt)}" y2="${y(tgt)}" stroke="var(--neg)" stroke-width="1.5" stroke-dasharray="6 5"/><text x="${L+6}" y="${y(tgt)-7}" font-size="12" fill="var(--neg)">Target USD ${f0(tgt)}</text>`;
     const k=cum.findIndex(c=>c>tgt);if(k>=0)s+=`<circle cx="${x(k)}" cy="${y(cum[k])}" r="5" fill="var(--neg)"/><text x="${x(k)-8}" y="${y(cum[k])-10}" text-anchor="end" font-size="12" font-weight="600" fill="var(--neg)">Supera el target en ${ml(ms[k])}</text>`;}
   const pts=cum.map((c,i)=>`${x(i)},${y(c)}`).join(' ');
-  s+=`<polygon points="${x(0)},${y(0)} ${pts} ${x(ms.length-1)},${y(0)}" fill="var(--gold)" opacity=".13"/><polyline points="${pts}" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linejoin="round"/>`;
-  s+=`<circle cx="${x(ms.length-1)}" cy="${y(total)}" r="5" fill="var(--gold2)"/><text x="${x(ms.length-1)-8}" y="${y(total)-12}" text-anchor="end" font-size="13" font-weight="700" fill="var(--ink)">USD ${f0(total)}</text>`;
-  s+=`<line id="sx" y1="${T}" y2="${H-B}" stroke="var(--ink)" opacity="0"/><circle id="sd" r="5" fill="var(--ink)" opacity="0"/>`;
+  s+=`<polygon points="${x(0)},${y(0)} ${pts} ${x(n-1)},${y(0)}" fill="var(--gold)" opacity=".13"/><polyline points="${pts}" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linejoin="round"/>`;
+  s+=`<circle cx="${x(n-1)}" cy="${y(total)}" r="5" fill="var(--gold2)"/><text x="${x(n-1)-8}" y="${y(total)-12}" text-anchor="end" font-size="13" font-weight="700" fill="var(--ink)">USD ${f0(total)}</text>`;
+  s+=`<rect id="shl" y="${T}" height="${H-B-T}" fill="var(--ink)" opacity="0"/><circle id="sd" r="5" fill="var(--ink)" opacity="0"/>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
-  svg.onpointermove=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)*W/b.width;let i=Math.round((px-L)/(W-L-Rr)*(ms.length-1));i=Math.max(0,Math.min(ms.length-1,i));
-    const sx=$('sx'),sd=$('sd');sx.setAttribute('x1',x(i));sx.setAttribute('x2',x(i));sx.setAttribute('opacity',.35);sd.setAttribute('cx',x(i));sd.setAttribute('cy',y(cum[i]));sd.setAttribute('opacity',1);
-    const tp=$('tip');tp.innerHTML=`<b>${ml(ms[i])}</b><br>Acumulado: USD ${f0(cum[i])}<br>${(cum[i]/total*100).toLocaleString('es-AR',{maximumFractionDigits:1})} % del total${tgt?'<br>'+(cum[i]/tgt*100).toLocaleString('es-AR',{maximumFractionDigits:1})+' % del target':''}<br>Pagado en el mes: USD ${f0(pm[ms[i]]||0)}`;
+  svg.onpointermove=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)*W/b.width;let i=Math.floor((px-L)/cw);i=Math.max(0,Math.min(n-1,i));
+    const hl=$('shl');hl.setAttribute('x',x(i)-cw/2);hl.setAttribute('width',cw);hl.setAttribute('opacity',.07);const sd=$('sd');sd.setAttribute('cx',x(i));sd.setAttribute('cy',y(cum[i]));sd.setAttribute('opacity',1);
+    const o=pg[ms[i]]||{},tp=$('tip');
+    tp.innerHTML=`<b>${ml(ms[i])}</b><br>Pagado en el mes: USD ${f0(pm[ms[i]]||0)}<br>Acumulado: USD ${f0(cum[i])} · ${(cum[i]/total*100).toLocaleString('es-AR',{maximumFractionDigits:1})} %${tgt?' del total, '+(cum[i]/tgt*100).toLocaleString('es-AR',{maximumFractionDigits:0})+' % del target':''}`+Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([g,v])=>`<br>· ${esc(g)}: ${f0(v)}`).join('');
     tp.style.display='block';tp.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tp.style.top=(e.clientY+14)+'px'};
-  svg.onpointerleave=()=>{$('tip').style.display='none';$('sx').setAttribute('opacity',0);$('sd').setAttribute('opacity',0)};
+  svg.onpointerleave=()=>{$('tip').style.display='none';$('shl').setAttribute('opacity',0);$('sd').setAttribute('opacity',0)};
   const at=p=>{const i=cum.findIndex(c=>c>=total*p);return i<0?'-':ml(ms[i])};
   const mxm=ms.reduce((a,m)=>(pm[m]||0)>(pm[a]||0)?m:a,ms[0]);
   $('sfig').innerHTML=[['25 % del costo',at(.25)],['50 % del costo',at(.5)],['75 % del costo',at(.75)],['Mes de mayor pago',`${ml(mxm)} · USD ${f0(pm[mxm]||0)}`]].map(a=>`<div>${a[0]}<b>${esc(a[1])}</b></div>`).join('');
 }
-function draw(){const F=R.filter(r=>pass(r));kpis(F);chips();target();scurve(F);flow(F);
+function draw(){const F=R.filter(r=>pass(r));kpis(F);chips();target();scurve(F);
   const v=st.view!=='p';$('vR').setAttribute('aria-pressed',v);$('vP').setAttribute('aria-pressed',!v);$('rubT').hidden=!v;$('prov').hidden=v;
   prov(F);if(v){rub(F);$('provT').textContent='Por rubro';$('provH').textContent='Tocá un grupo para plegarlo y un rubro para ver sus proveedores.';$('more').style.display='none'}else $('provH').textContent='Tocá un proveedor para ver sus rubros, meses y fuentes. Tocá un encabezado para ordenar.';
   srcs(F);save()}
@@ -342,7 +346,7 @@ $('more').onclick=()=>{st.all=!st.all;draw()};
 $('prov').onclick=e=>{const th=e.target.closest('th');if(th){const k=th.dataset.k;st.dir=st.sort===k?-st.dir:(k==='p'||k==='g'?1:-1);st.sort=k;draw();return}
   const tr=e.target.closest('tr.p');if(tr){st.open=st.open===tr.dataset.p?null:tr.dataset.p;draw()}};
 addEventListener('claude:export',e=>e.detail.setRows('#prov',FL.map(o=>({Proveedor:o.p,Grupo:o.g,Pagos:o.n,USD:Math.round(o.v)}))));
-const ro=new ResizeObserver(()=>{const F=R.filter(r=>pass(r));flow(F);scurve(F)});ro.observe($('flow'));ro.observe($('scurve'));
+const ro=new ResizeObserver(()=>scurve(R.filter(r=>pass(r))));ro.observe($('scurve'));
 draw();
 }
 </script>
