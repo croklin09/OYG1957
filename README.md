@@ -2,7 +2,7 @@
 
 Ortega y Gasset 1957, CABA. Korn Desarrolla. Informe final, diciembre 2026.
 
-**Costo final de obra: USD 2.803.692** (USD 1.860 por m² vendible, +11,1 % sobre el target de USD 2.524.596).
+**Costo final de obra: USD 2.858.573** (USD 1.896 por m² vendible, +13,2 % sobre el target de USD 2.524.596).
 
 ## Contenido
 
@@ -17,5 +17,6 @@ Ortega y Gasset 1957, CABA. Korn Desarrolla. Informe final, diciembre 2026.
 - 2023 a 2025: Libro Mayor, cada pago al dólar blue venta del día.
 - Enero a julio 2026: Cash OyG. También el proyecto de Saenz anterior a 2023 y los pagos de diciembre de 2025 que faltan en el Libro Mayor.
 - Agosto a diciembre 2026: programación de pagos y lista de movimientos.
+- Factura A 0014-00020287 de Hogar y Tecnología (Samsung), 27/01/2026: aires, hornos, anafes y campanas, al TC de la factura (1.465).
 
 USD con IVA cuando hubo factura. No incluye el fondo de equipamiento (USD 50.333).
