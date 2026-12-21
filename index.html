@@ -75,7 +75,7 @@ html{scroll-padding-top:72px}
   </div>
   <figure><img class="f" src="assets/fachada.jpg" width="894" height="1400" alt="Render de la fachada del edificio Ortega y Gasset 1957" fetchpriority="high"><img class="s" src="assets/lifestyle-sello.svg" width="120" height="81" alt="Lifestyle"></figure>
 </section>
-<nav class="nav" aria-label="Secciones"><a href="#resumen">Resumen</a><a href="#curva">Curva S</a><a href="#rubros">Desvío por grupo</a><a href="#proveedores">Rubros y proveedores</a><a href="#respaldo">Respaldo y avance</a><a href="#fuentes">Fuentes</a><a href="#documentos">Documentos</a><button id="theme" type="button" class="thm" aria-label="Cambiar entre modo claro y oscuro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><g class="sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g></svg><span id="themeT">Modo oscuro</span></button></nav>
+<nav class="nav" aria-label="Secciones"><a href="#resumen">Resumen</a><a href="#curva">Curva S</a><a href="#rubros">Desvío por grupo</a><a href="#lecciones">Lecciones</a><a href="#proveedores">Rubros y proveedores</a><a href="#respaldo">Respaldo y avance</a><a href="#fuentes">Fuentes</a><a href="#documentos">Documentos</a><button id="theme" type="button" class="thm" aria-label="Cambiar entre modo claro y oscuro"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><g class="sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g></svg><span id="themeT">Modo oscuro</span></button></nav>
 <section class="kpis" id="resumen" style="scroll-margin-top:72px"></section>
 
 <style>
@@ -123,8 +123,8 @@ html{scroll-padding-top:72px}
 .sfig b{display:block;font-size:19px;color:var(--ink)}
 </style>
 <section class="card" id="curva" style="margin-bottom:16px">
-  <h2>Curva S y pagos por mes (USD)</h2>
-  <div class="top"><div class="sleg"><span><i></i>Acumulado real (eje izquierdo)</span><span id="slegT"><i class="t"></i>Target del Cash</span><span>Barras: pagado en cada mes por grupo (eje derecho)</span></div><div class="seg" role="group" aria-label="Vista del gráfico"><button id="ovB" type="button" aria-pressed="true">Un gráfico</button><button id="spB" type="button" aria-pressed="false">Dos paneles</button></div></div>
+  <h2 id="cvT">Curva S y pagos por mes (USD)</h2>
+  <div class="top"><div class="sleg" id="sleg"><span><i></i>Acumulado real (eje izquierdo)</span><span id="slegT"><i class="t"></i>Target del Cash</span><span>Barras: pagado en cada mes por grupo (eje derecho)</span></div><div class="seg segv" id="cvSeg" role="group" aria-label="Vista del gráfico"></div></div>
   <svg id="scurve" role="img" aria-label="Curva S del costo acumulado de la obra"></svg>
   <div class="sfig num" id="sfig"></div>
 </section>
@@ -138,6 +138,40 @@ html{scroll-padding-top:72px}
 </section>
 <div id="tip"></div>
 
+<style>
+.lcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:16px}
+.lc{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.lc .lt{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.lc>b{font-size:clamp(22px,2.6vw,28px);color:var(--gold2);line-height:1.15}
+.lc p{margin:0;font-size:14px;line-height:1.5}.lc p b{color:var(--ink)}
+.lc .lx{margin-top:auto;padding-top:8px;border-top:1px solid var(--line);font-size:13.5px}.lc .lx em{font-style:normal;font-weight:700;color:var(--ink)}
+.lc.hl{border-color:var(--neg);background:color-mix(in srgb,var(--neg) 6%,var(--bg))}.lc.hl>b{color:var(--neg);font-size:clamp(28px,3.4vw,38px)}
+#lgantt,#lmat,#ltc,#rvC,#rvT{width:100%;display:block}
+#lgantt [data-g],#lmat [data-g]{cursor:pointer}
+</style>
+<section class="card" id="lecciones" style="margin-bottom:16px">
+  <h2>Lecciones para la próxima obra</h2>
+  <p class="small" style="margin:-6px 0 14px">Toda la obra, sin filtros. Las fechas reales salen de pagos y certificados: ningún cronograma tenía línea base ni avance cargado.</p>
+  <div class="lcs" id="lcards"></div>
+  <div class="card" style="background:var(--bg);margin-bottom:16px">
+    <h2>Plan contra real</h2>
+    <div class="sleg"><span><i style="border-top:2px dashed var(--mute)"></i>Plan</span><span><i></i>Real</span><span>Grupos: barra = del 10 % al 90 % de su costo, línea = primer a último pago</span><span>Rombos: fecha de fin en cada reprogramación</span><span>Verde: período previsto</span></div>
+    <svg id="lgantt" role="img" aria-label="Gantt plan contra real de la obra"></svg>
+  </div>
+  <div class="card" id="revis" style="background:var(--bg);margin-bottom:16px">
+    <h2>Revisiones del costo y del plazo</h2>
+    <p class="small" style="margin:-6px 0 10px">Cada punto es una revisión con fecha. Izquierda: costo final que se esperaba contra el target y lo ya pagado a esa fecha. Derecha: fecha de fin que se esperaba contra el fin real.</p>
+    <div class="grid2" style="margin-bottom:6px">
+      <div><div class="sleg"><span><i style="display:inline-block;width:11px;height:11px;border:0;margin-right:6px;vertical-align:-1px;background:var(--line);border-radius:3px"></i>Pagado a la fecha</span><span><i style="display:inline-block;width:11px;height:11px;border:0;margin-right:6px;vertical-align:-1px;background:var(--gold);border-radius:50%"></i>Costo final estimado</span><span><i style="border-top:2px dashed var(--neg)"></i>Target USD 2.524.596</span></div><svg id="rvC" role="img" aria-label="Costo final estimado en cada revisión contra el target"></svg></div>
+      <div><div class="sleg"><span><i style="display:inline-block;width:11px;height:11px;border:0;margin-right:6px;vertical-align:-1px;width:9px;height:9px;background:var(--gold);transform:rotate(45deg)"></i>Cronograma</span><span><i style="display:inline-block;width:11px;height:11px;border:0;margin-right:6px;vertical-align:-1px;background:var(--mute);border-radius:50%"></i>Último pago previsto en el Cash</span><span><i style="border-top:2px solid var(--ink)"></i>Fin real 03/12/26</span></div><svg id="rvT" role="img" aria-label="Fecha de fin prevista en cada revisión contra el fin real"></svg></div>
+    </div>
+    <p class="small" style="margin:0">El target no cambió: es el mismo en las 4 versiones del Cash (13/02, 29/04, 14/09 y 16/12/2026), USD 2.528.908 con equipamiento y 2.524.596 sin él. No hay versiones del Cash anteriores a feb-26, así que no se puede saber si el target cambió antes. Las estimaciones del Cash suman sus filas de egresos con lo pagado más lo proyectado; el Control presupuestario de feb y mar-26 mide solo obra, por eso da menos. La última es la de este informe, tras sacar duplicados de dic-25, el cheque rechazado de Pisos Vinílicos y los e-cheques de Flooring.</p>
+  </div>
+  <div class="grid2" style="margin-bottom:0">
+    <div class="card" style="background:var(--bg)"><h2>Dónde controlar primero</h2><p class="small" style="margin:-6px 0 8px">Peso de cada grupo contra su desvío. El tamaño es el desvío en USD. Sin Indirectos ni Varios, que no tenían target.</p><svg id="lmat" role="img" aria-label="Matriz de peso contra desvío por grupo"></svg></div>
+    <div class="card" style="background:var(--bg)"><h2>Costo del tiempo</h2><p class="small" style="margin:-6px 0 8px">Barras: dirección de obra, seguro, cerco, S&amp;H, gestoría y varios pagados cada mes (eje izquierdo). Línea: acumulado (eje derecho).</p><svg id="ltc" role="img" aria-label="Costos que dependen del tiempo por mes"></svg></div>
+  </div>
+</section>
 <style>
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;border-bottom:1px solid var(--line);padding:8px 6px;cursor:pointer;white-space:nowrap}
@@ -161,6 +195,8 @@ tr.x td{background:var(--bg);font-size:13px;color:var(--mute)}
 .rb .pv td{font-size:13px;color:var(--mute);cursor:default}
 .rb .pv td:first-child{padding-left:42px}
 .rb .car{display:inline-block;width:14px;color:var(--mute)}
+.segv{max-width:100%;overflow-x:auto;flex-wrap:nowrap}.segv button{flex:none;white-space:nowrap}
+#scurve [data-g],#scurve [data-q]{cursor:pointer}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 </style>
 <section class="card" id="proveedores" style="margin-bottom:16px">
@@ -216,6 +252,17 @@ footer{font-size:13px;color:var(--mute);margin-top:18px;line-height:1.6}
     <h2>Lo que la información permite y lo que no</h2>
     <div class="lim" id="lim"></div>
   </div>
+  <div class="card" id="pisos" style="margin-top:16px">
+    <h2>Pisos y revestimientos abr–jul 2026: qué falta identificar</h2>
+    <p class="small" style="margin:-6px 0 10px">Cash, hoja Cash OyG, fila 175. Cruzado con la Programación de pagos de Belén (filas FLOORING COMPANY y PIEDRA REVESTIMIENTOS) y el mail de compras.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Mes</th><th>Celda y fórmula</th><th class="r">ARS</th><th class="r">USD</th><th>Programación de Belén</th><th>Estado</th></tr></thead><tbody>
+    <tr><td style="white-space:nowrap">abr-26</td><td>S175 <code>=-5750000/1420</code></td><td class="r num">5.750.000</td><td class="r num">4.049</td><td>Sin fila de Flooring ni de Piedra en abr-26. Ningún monto de 5.750.000 en toda la planilla</td><td style="color:var(--neg)"><b>Falta proveedor.</b> Hoy en "Sin proveedor asignado"</td></tr>
+    <tr><td style="white-space:nowrap">may-26</td><td>T175 <code>=-3235000/1420</code></td><td class="r num">3.235.000</td><td class="r num">2.278</td><td>Fila 37 PIEDRA REVESTIMIENTOS, Pago, 3.235.000 (semana 5)</td><td style="color:var(--pos)">Identificado: Piedra Revestimientos</td></tr>
+    <tr><td style="white-space:nowrap">jun-26</td><td>U175 <code>=-3200000/1450*2</code></td><td class="r num">6.400.000</td><td class="r num">4.414</td><td>May fila 52 FLOORING, Pago 3.200.000 (semana 5) + Jun fila 50 FLOORING 3.200.000 "Certificado 70 %"</td><td>Flooring. Falta factura: el ×2 parece juntar el pago de fin de mayo con el de junio</td></tr>
+    <tr><td style="white-space:nowrap">jul-26</td><td>V175 <code>=-420000/1510-2000000/1510-2000000/1510</code></td><td class="r num">4.420.000</td><td class="r num">2.927</td><td>Jun fila 50: 2.000.000 "Avance colocación" pasa a julio; Jul fila 53: 2.000.000 + 2.000.000 que pasa</td><td>Flooring 4.000.000 sin factura. Los 420.000 sin proveedor</td></tr>
+    </tbody></table></div>
+    <p class="small" style="margin:8px 0 0">En el mail solo está la factura de ago-26 (A 00009-00000767, ARS 1.867.784,85, perfiles WPC). Lo que hay que conseguir: <b>1)</b> a quién se pagaron los ARS 5.750.000 de abril (orden de pago o extracto); <b>2)</b> facturas de Flooring de may a jul (ARS 3.200.000, 3.200.000, 2.000.000 y 2.000.000) y el contrato o presupuesto con el total de m², para ver si el certificado del 70 % cierra; <b>3)</b> a quién se pagaron los ARS 420.000 de julio. Pedirlo a administración (Belén) y a Flooring Company.</p>
+  </div>
 </section>
 
 <section class="card" id="fuentes" style="margin-bottom:16px">
@@ -262,7 +309,7 @@ const ml=m=>m==='2022'?'antes de 2023':ML[+m.slice(5)-1]+'-'+m.slice(2,4);
 const months=[...new Set(R.map(r=>r.m))].sort();
 const st={view:'r',cg:new Set(),or:new Set(),on:new Set(G.map(g=>g.n)),from:months[0],to:months.at(-1),src:'',q:'',sort:'v',dir:-1,all:false,open:null};
 try{Object.assign(st,JSON.parse(localStorage.getItem('oygTab')||'{}'),{on:new Set(JSON.parse(localStorage.getItem('oygTabOn')||'null')||G.map(g=>g.n))})}catch(e){}
-const save=()=>{try{localStorage.setItem('oygTab',JSON.stringify({ov:st.ov,view:st.view,from:st.from,to:st.to,src:st.src,q:st.q,sort:st.sort,dir:st.dir}));localStorage.setItem('oygTabOn',JSON.stringify([...st.on]))}catch(e){}};
+const save=()=>{try{localStorage.setItem('oygTab',JSON.stringify({ov:st.ov,cv:st.cv,view:st.view,from:st.from,to:st.to,src:st.src,q:st.q,sort:st.sort,dir:st.dir}));localStorage.setItem('oygTabOn',JSON.stringify([...st.on]))}catch(e){}};
 
 if(!months.includes(st.from))st.from=months[0];if(!months.includes(st.to))st.to=months.at(-1);
 $('from').innerHTML=$('to').innerHTML=months.map(m=>`<option value="${m}">${ml(m)}</option>`).join('');
@@ -347,9 +394,133 @@ function srcs(F){
   const nt={'Libro Mayor':'Pagos 2023 a 2025, al blue del día','Cash OyG':'Ene a jul 2026, Saenz previo y dic-25 faltante','Programación de pagos':'Cheques y pagos de ago a dic 2026','Lista de movimientos':'Pagos registrados de oct a dic 2026','Factura HyT (Samsung)':'Aires, hornos, anafes y campanas, ene 2026'};
   $('srcs').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([s,v])=>`<div><span class="small">${esc(s)}</span><b>USD ${f0(v)}</b><span class="small">${(v/t*100).toFixed(0)} % · ${esc(nt[s]||'')}</span></div>`).join('');
 }
+const VIEWS=[['ov','Un gráfico'],['sp','Dos paneles'],['pie','Torta'],['tree','Áreas por costo'],['par','Pareto'],['wf','Cascada'],['heat','Mapa de calor']];
+const VT={ov:'Curva S y pagos por mes (USD)',sp:'Curva S y pagos por mes (USD)',pie:'Participación de cada grupo en el costo (USD)',tree:'Áreas según costo: grupos y rubros (USD)',par:'Pareto de proveedores (USD)',wf:'Cascada: del target al costo real (USD)',heat:'Mapa de calor: pagado por grupo y mes (USD)'};
+const VL={pie:'Cada porción es el costo de un grupo. Tocá una porción para filtrar.',tree:'El área de cada bloque es el costo del rubro, en el color de su grupo. Tocá un rubro para buscarlo.',par:'Barras: costo por proveedor (eje izquierdo). Línea: % acumulado del costo (eje derecho). Tocá una barra para buscar el proveedor.',wf:'Rojo: grupo por encima de su target. Verde: por debajo. Tocá un grupo para filtrar.',heat:'Más intenso: más pagado en el mes. Tocá un grupo para filtrar.'};
+const SLEG=document.getElementById('sleg').innerHTML;
+const cvOf=()=>VT[st.cv]?st.cv:(st.ov===false?'sp':'ov');
+function segv(cv){$('cvSeg').innerHTML=VIEWS.map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${k===cv}">${l}</button>`).join('');const b=$('cvSeg').querySelector('[aria-pressed=true]');if(b)$('cvSeg').scrollLeft=b.offsetLeft-$('cvSeg').offsetLeft-24}
+function sqz(items,x,y,w,h){
+  const out=[],it=items.filter(o=>o.v>0),tot=it.reduce((a,b)=>a+b.v,0);if(!tot||w<=0||h<=0)return out;const sc=w*h/tot;
+  const worst=(rw,len)=>{const a=rw.map(r=>r.v*sc),s=a.reduce((p,q)=>p+q,0);return Math.max(len*len*Math.max(...a)/(s*s),s*s/(len*len*Math.min(...a)))};
+  const lay=rw=>{const s=rw.reduce((a,b)=>a+b.v*sc,0);
+    if(w>=h){const cw=s/h;let yy=y;rw.forEach(r=>{const rh=r.v*sc/cw;out.push({...r,x,y:yy,w:cw,h:rh});yy+=rh});x+=cw;w-=cw}
+    else{const rh=s/w;let xx=x;rw.forEach(r=>{const cw=r.v*sc/rh;out.push({...r,x:xx,y,w:cw,h:rh});xx+=cw});y+=rh;h-=rh}};
+  let row=[];
+  for(const o of it){const len=Math.min(w,h);if(!row.length||worst(row.concat(o),len)<=worst(row,len))row.push(o);else{lay(row);row=[o]}}
+  if(row.length)lay(row);return out}
+const arc=(cx,cy,r,ri,a0,a1)=>{if(a1-a0>6.283)a1=a0+6.2831;const L=a1-a0>Math.PI?1:0,c=Math.cos,s=Math.sin;
+  return `M${cx+r*c(a0)},${cy+r*s(a0)}A${r},${r} 0 ${L} 1 ${cx+r*c(a1)},${cy+r*s(a1)}L${cx+ri*c(a1)},${cy+ri*s(a1)}A${ri},${ri} 0 ${L} 0 ${cx+ri*c(a0)},${cy+ri*s(a0)}Z`};
+const cut=(s,n)=>s.length>n?s.slice(0,Math.max(1,n-1))+'…':s;
+const rn=s=>String(s).replace(/^\d+(\.\d+)*(\s+a\s+\d+(\.\d+)*)?\s+/,'');
+function alt(F,cv){
+  $('cvT').textContent=VT[cv];$('sleg').innerHTML=`<span>${VL[cv]}</span>`;
+  const svg=$('scurve'),W=svg.clientWidth||900,sm=W<560,TT=[];
+  const pc=(v,t)=>(v/(t||1)*100).toLocaleString('es-AR',{maximumFractionDigits:1})+' %';
+  const k=v=>Math.abs(v)>=1e6?(v/1e6).toLocaleString('es-AR',{maximumFractionDigits:2})+' M':Math.abs(v)>=1000?f0(v/1000)+' k':f0(v);
+  const nice=m=>{const b=Math.pow(10,Math.floor(Math.log10(m/4)));return [1,2,2.5,5,10].map(v=>v*b).find(v=>m/v<=5)};
+  const tt=x=>{TT.push(x);return TT.length-1};
+  const t=sum(F),byG={};F.forEach(r=>byG[r.g]=(byG[r.g]||0)+r.v);
+  const gs=G.filter(g=>byG[g.n]>0).sort((a,b)=>byG[b.n]-byG[a.n]);
+  let s='',H=440,fig=[];
+  const msg=m=>`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--mute)">${esc(m)}</text>`;
+  if(!F.length){s=msg('Ningún pago coincide con los filtros.')}
+  else if(cv==='pie'){
+    const R0=sm?Math.min(W/2-24,140):170,ri=R0*.58,cx=sm?W/2:R0+40,cy=R0+24,lx=sm?12:cx+R0+56,rh=sm?26:Math.min(34,(2*R0+20)/gs.length),ly=sm?cy+R0+34:cy-rh*gs.length/2+rh/2;
+    H=sm?ly+rh*gs.length+6:2*R0+48;
+    let a0=-Math.PI/2;
+    gs.forEach(g=>{const v=byG[g.n],a1=a0+v/t*2*Math.PI,i=tt(`<b>${esc(g.n)}</b><br>USD ${f0(v)} · ${pc(v,t)}`);
+      s+=`<path d="${arc(cx,cy,R0,ri,a0,a1)}" fill="${g.c}" stroke="var(--card)" stroke-width="2" data-g="${esc(g.n)}" data-t="${i}"/>`;
+      if(v/t>.035){const am=(a0+a1)/2,rl=(R0+ri)/2;s+=`<text x="${cx+rl*Math.cos(am)}" y="${cy+rl*Math.sin(am)+4}" text-anchor="middle" font-size="12" font-weight="600" fill="#292528" pointer-events="none">${Math.round(v/t*100)} %</text>`}
+      a0=a1});
+    s+=`<text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="13" fill="var(--mute)">${full()?'Costo total':'Costo filtrado'}</text><text x="${cx}" y="${cy+20}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">USD ${k(t)}</text>`;
+    gs.forEach((g,j)=>{const y=ly+j*rh,v=byG[g.n],i=tt(`<b>${esc(g.n)}</b><br>USD ${f0(v)} · ${pc(v,t)}`);
+      s+=`<g data-g="${esc(g.n)}" data-t="${i}"><rect x="${lx}" y="${y-rh/2}" width="${W-lx-4}" height="${rh}" fill="transparent"/><rect x="${lx}" y="${y-7}" width="14" height="14" rx="4" fill="${g.c}" stroke="${g.d}"/><text x="${lx+22}" y="${y+4}" font-size="13" fill="var(--ink)">${esc(g.n)}</text><text x="${W-80}" y="${y+4}" text-anchor="end" font-size="13" fill="var(--ink)" font-weight="600">${f0(v)}</text><text x="${W-6}" y="${y+4}" text-anchor="end" font-size="13" fill="var(--mute)">${pc(v,t)}</text></g>`});
+    const t3=gs.slice(0,3).reduce((a,g)=>a+byG[g.n],0);
+    fig=[['Grupo mayor',`${gs[0].n} · ${pc(byG[gs[0].n],t)}`],['Los 3 mayores',`${pc(t3,t)} del costo`],['Grupos con pagos',String(gs.length)],[full()?'Costo total':'Costo filtrado','USD '+f0(t)]];
+  }
+  else if(cv==='tree'){
+    H=sm?520:480;
+    const gr=sqz(gs.map(g=>({g,v:byG[g.n]})),0,0,W,H);let nr=0,big=null;
+    gr.forEach(o=>{const g=o.g,hd=o.h>44&&o.w>70?20:4,ix=o.x+3,iy=o.y+hd,iw=o.w-6,ih=o.h-hd-3;
+      s+=`<rect x="${o.x+1}" y="${o.y+1}" width="${Math.max(o.w-2,0)}" height="${Math.max(o.h-2,0)}" rx="6" fill="${g.d}" data-g="${esc(g.n)}" data-t="${tt(`<b>${esc(g.n)}</b><br>USD ${f0(o.v)} · ${pc(o.v,t)}`)}"/>`;
+      if(hd>4)s+=`<text x="${o.x+8}" y="${o.y+15}" font-size="12" font-weight="700" fill="#fff" pointer-events="none">${esc(cut(g.n+' · '+pc(o.v,t),Math.floor((o.w-14)/7)))}</text>`;
+      const ru={};F.filter(r=>r.g===g.n).forEach(r=>ru[r.ru]=(ru[r.ru]||0)+r.v);
+      sqz(Object.entries(ru).map(([n,v])=>({n,v})).sort((a,b)=>b.v-a.v),ix,iy,iw,ih).forEach(q=>{nr++;if(!big||q.v>big.v)big={...q,g:g.n};
+        const np=new Set(F.filter(r=>r.ru===q.n).map(r=>r.p)).size;
+        s+=`<rect x="${q.x+.75}" y="${q.y+.75}" width="${Math.max(q.w-1.5,0)}" height="${Math.max(q.h-1.5,0)}" rx="3" fill="${g.c}" data-q="${esc(q.n)}" data-t="${tt(`<b>${esc(q.n)}</b><br>${esc(g.n)}<br>USD ${f0(q.v)} · ${pc(q.v,t)}<br>${np} ${np>1?'proveedores':'proveedor'}`)}"/>`;
+        if(q.w>58&&q.h>26){const c=Math.floor((q.w-10)/6.6);s+=`<text x="${q.x+6}" y="${q.y+16}" font-size="11.5" font-weight="600" fill="#292528" pointer-events="none">${esc(cut(rn(q.n),c))}</text>`;
+          if(q.h>42)s+=`<text x="${q.x+6}" y="${q.y+31}" font-size="11" fill="#292528" opacity=".8" pointer-events="none">${k(q.v)} · ${Math.round(q.v/t*100)} %</text>`}})});
+    const ru={};F.forEach(r=>ru[r.ru]=(ru[r.ru]||0)+r.v);const t5=Object.values(ru).sort((a,b)=>b-a).slice(0,5).reduce((a,b)=>a+b,0);
+    fig=[['Rubro mayor',`${rn(big.n)} · ${pc(big.v,t)}`],['Los 5 rubros mayores',`${pc(t5,t)} del costo`],['Rubros con pagos',String(nr)],['Grupos',String(gs.length)]];
+  }
+  else if(cv==='par'){
+    const by={};F.forEach(r=>{const o=by[r.p]||=({p:r.p,v:0,gs:{}});o.v+=r.v;o.gs[r.g]=(o.gs[r.g]||0)+r.v});
+    const a=Object.values(by).sort((x,y)=>y.v-x.v);a.forEach(o=>o.g=GC[Object.entries(o.gs).sort((x,y)=>y[1]-x[1])[0][0]]);
+    const N=Math.min(a.length,sm?12:25),top=a.slice(0,N),rest=a.slice(N),rv=rest.reduce((x,o)=>x+o.v,0);
+    const bars=top.map(o=>({...o,lab:o.p}));if(rest.length)bars.push({p:null,lab:`Resto (${rest.length})`,v:rv,g:null});
+    let ac=0;const cum=bars.map(b=>ac+=b.v);
+    const L=sm?52:96,Rr=46,T=24,B=sm?34:118;H=sm?380:470;const n=bars.length,cw=(W-L-Rr)/n,bw=Math.max(3,cw*.72),x=i=>L+(i+.5)*cw;
+    const mx=Math.max(...bars.map(b=>b.v))*1.1,y=v=>H-B-(v/mx)*(H-B-T),yp=p=>H-B-p*(H-B-T);
+    for(let v=0,st_=nice(mx);v<=mx;v+=st_)s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${k(v)}</text>`;
+    [0,.25,.5,.75,1].forEach(p=>s+=`<text x="${W-Rr+6}" y="${yp(p)+4}" font-size="11" fill="var(--mute)">${p*100} %</text>`);
+    bars.forEach((b,i)=>{const c=b.g?b.g.c:'var(--line)',d=b.g?b.g.d:'var(--mute)';
+      s+=`<rect x="${x(i)-bw/2}" y="${y(b.v)}" width="${bw}" height="${Math.max(H-B-y(b.v),.5)}" rx="${bw>6?2:0}" fill="${c}" stroke="${d}" stroke-width=".6" ${b.p?`data-q="${esc(b.p)}"`:''} data-t="${tt(`<b>${i+1<=N&&b.p?(i+1)+'. ':''}${esc(b.lab)}</b>${b.g?'<br>'+esc(b.g.n):''}<br>USD ${f0(b.v)} · ${pc(b.v,t)}<br>Acumulado: ${pc(cum[i],t)}`)}"/>`;
+      s+=sm?(i%2===0?`<text x="${x(i)}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="var(--mute)">${b.p?i+1:'+'}</text>`:''):`<text transform="translate(${x(i)+3},${H-B+12}) rotate(-42)" text-anchor="end" font-size="11" fill="var(--mute)">${esc(cut(b.lab,20))}</text>`});
+    s+=`<line x1="${L}" x2="${W-Rr}" y1="${yp(.8)}" y2="${yp(.8)}" stroke="var(--neg)" stroke-width="1.2" stroke-dasharray="6 5"/>`;
+    s+=`<polyline points="${cum.map((c,i)=>`${x(i)},${yp(c/t)}`).join(' ')}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round"/>`+cum.map((c,i)=>`<circle cx="${x(i)}" cy="${yp(c/t)}" r="3" fill="var(--gold2)" pointer-events="none"/>`).join('');
+    let a2=0,n80=a.findIndex(o=>(a2+=o.v)>=t*.8)+1;
+    s+=`<text x="${W-Rr-6}" y="${yp(.8)-7}" text-anchor="end" font-size="12" font-weight="600" fill="var(--neg)">${sm?'80 %: ':'80 % del costo: '}${n80} de ${a.length} proveedores</text>`;
+    if(sm)s+=`<text x="${L}" y="${H-4}" font-size="11" fill="var(--mute)">N.º = puesto en el ranking</text>`;
+    const t10=a.slice(0,10).reduce((x,o)=>x+o.v,0);
+    fig=[['Proveedores para el 80 %',`${n80} de ${a.length}`],['Proveedor mayor',`${cut(a[0].p,28)} · ${pc(a[0].v,t)}`],['Los 10 mayores',`${pc(t10,t)} del costo`],['Proveedores con pagos',String(a.length)]];
+  }
+  else if(cv==='wf'){
+    const ok=!st.src&&!st.q&&st.from===months[0]&&st.to===months.at(-1);
+    if(!ok){s=msg('La cascada compara contra el target del Cash, que es de toda la obra.');s+=`<text x="${W/2}" y="${H/2+24}" text-anchor="middle" font-size="13" fill="var(--mute)">Quitá los filtros de fecha, fuente y búsqueda para verla.</text>`;fig=[]}
+    else{
+      const gg=G.filter(g=>st.on.has(g.n)&&(g.t||byG[g.n])).map(g=>({g,dv:(byG[g.n]||0)-g.t})).sort((a,b)=>b.dv-a.dv);
+      const tg=gg.reduce((a,o)=>a+o.g.t,0);let run=tg;const st2=[{lab:'Target',a:0,b:tg,c:'var(--mute)',tot:1}];
+      gg.forEach(o=>{st2.push({lab:o.g.n,a:run,b:run+o.dv,c:o.dv>0?'var(--neg)':'var(--pos)',g:o.g,dv:o.dv});run+=o.dv});st2.push({lab:'Real',a:0,b:run,c:'var(--gold)',tot:1});
+      const lv=st2.flatMap(o=>o.tot?[o.b]:[o.a,o.b]),mn=Math.min(...lv),mxv=Math.max(...lv),sp=Math.max(mxv-mn,1);
+      const L=64,Rr=10,T=34,B=sm?78:64;H=sm?460:430;const step=nice(sp*1.6),lo=Math.max(0,Math.floor((mn-sp*.35)/step)*step),hi=mxv+sp*.15;
+      const n=st2.length,cw=(W-L-Rr)/n,bw=cw*.66,x=i=>L+(i+.5)*cw,y=v=>H-B-((v-lo)/(hi-lo))*(H-B-T);
+      for(let v=lo;v<=hi;v+=step)s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${k(v)}</text>`;
+      if(lo>0)s+=`<text x="${L}" y="14" font-size="11.5" fill="var(--mute)">${sm?'Eje desde USD '+k(lo):'El eje empieza en USD '+f0(lo)+' para que se lean los desvíos.'}</text>`;
+      st2.forEach((o,i)=>{const y1=y(Math.max(o.a,o.b)),y2=o.tot?H-B:y(Math.min(o.a,o.b)),hh=Math.max(y2-y1,1.5);
+        const tp=o.tot?`<b>${o.lab}</b><br>USD ${f0(o.b)}`:`<b>${esc(o.lab)}</b><br>Real USD ${f0(byG[o.g.n]||0)}<br>Target USD ${f0(o.g.t)}<br>Desvío ${o.dv>0?'+':'−'}USD ${f0(Math.abs(o.dv))}`;
+        s+=`<rect x="${x(i)-bw/2}" y="${y1}" width="${bw}" height="${hh}" rx="2" fill="${o.c}" opacity="${o.tot?.85:.9}" ${o.g?`data-g="${esc(o.g.n)}"`:''} data-t="${tt(tp)}"/>`;
+        if(i<n-1){const nx=st2[i+1];s+=`<line x1="${x(i)+bw/2}" x2="${x(i+1)-bw/2}" y1="${y(o.b)}" y2="${y(o.b)}" stroke="var(--mute)" stroke-dasharray="2 3"/>`}
+        const lab=o.tot?k(o.b):(o.dv>0?'+':'−')+k(Math.abs(o.dv));
+        if(!sm||o.tot||Math.abs(o.dv)>sp*.08)s+=`<text x="${x(i)}" y="${y1-6}" text-anchor="middle" font-size="${sm?10:11.5}" font-weight="600" fill="${o.tot?'var(--ink)':o.c}">${lab}</text>`;
+        s+=sm?`<text transform="translate(${x(i)+3},${H-B+12}) rotate(-50)" text-anchor="end" font-size="10.5" fill="var(--mute)">${esc(cut(o.lab,11))}</text>`:`<text x="${x(i)}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(cut(o.lab,Math.floor(cw/6.4)))}</text>`});
+      const up=gg[0],dn=gg.at(-1),dt=run-tg;
+      fig=[['Desvío neto',`${dt>0?'+':'−'}USD ${f0(Math.abs(dt))} · ${dt>0?'+':'−'}${pc(Math.abs(dt),tg)}`],['Mayor exceso',up&&up.dv>0?`${up.g.n} · +USD ${f0(up.dv)}`:'Ninguno'],['Mayor ahorro',dn&&dn.dv<0?`${dn.g.n} · −USD ${f0(-dn.dv)}`:'Ninguno'],['Grupos sobre target',`${gg.filter(o=>o.dv>0).length} de ${gg.length}`]];
+    }
+  }
+  else if(cv==='heat'){
+    const ms=months.filter(m=>m>=st.from&&m<=st.to),n=ms.length,cell={};let mxc=0;
+    F.forEach(r=>{const kk=r.g+'|'+r.m;cell[kk]=(cell[kk]||0)+r.v});Object.values(cell).forEach(v=>mxc=Math.max(mxc,v));
+    const L=sm?92:118,Rr=sm?44:64,T=8,B=28,rh=sm?26:32,cw=(W-L-Rr)/n;H=T+gs.length*rh+B;
+    gs.forEach((g,j)=>{const yy=T+j*rh;
+      s+=`<text x="${L-8}" y="${yy+rh/2+4}" text-anchor="end" font-size="12" fill="var(--ink)" data-g="${esc(g.n)}">${esc(cut(g.n,sm?11:16))}</text>`;
+      ms.forEach((m,i)=>{const v=cell[g.n+'|'+m]||0;
+        s+=`<rect x="${L+i*cw+.5}" y="${yy+.5}" width="${Math.max(cw-1,.5)}" height="${rh-1}" rx="${cw>8?2:0}" fill="${v?g.d:'var(--line)'}" opacity="${v?(.12+.88*Math.sqrt(v/mxc)).toFixed(3):.3}" data-g="${esc(g.n)}" data-t="${tt(`<b>${esc(g.n)} · ${m==='2022'?'antes de 2023':ml(m)}</b><br>USD ${f0(v)}`)}"/>`});
+      s+=`<text x="${W-4}" y="${yy+rh/2+4}" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--ink)">${k(byG[g.n])}</text>`});
+    const ev=Math.ceil(n/(sm?4:10));ms.forEach((m,i)=>{if(i%ev===0)s+=`<text x="${L+(i+.5)*cw}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mute)">${m==='2022'?'< 2023':ml(m)}</text>`});
+    let pk=['',0];Object.entries(cell).forEach(e=>{if(e[1]>pk[1])pk=e});const [pg,pm]=pk[0].split('|');
+    const act=g=>ms.filter(m=>cell[g.n+'|'+m]).length,lg=gs.reduce((a,g)=>act(g)>act(a)?g:a,gs[0]);
+    fig=[['Mayor pago mensual de un grupo',`${pg} · ${pm==='2022'?'antes de 2023':ml(pm)} · USD ${k(pk[1])}`],['Grupo con más meses de pagos',`${lg.n} · ${act(lg)} meses`],['Meses en el filtro',String(n)],['Grupos con pagos',String(gs.length)]];
+  }
+  svg.style.height=H+'px';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+  svg.onpointermove=e=>{const el=e.target.closest('[data-t]'),tp=$('tip');if(!el){tp.style.display='none';return}tp.innerHTML=TT[el.dataset.t];tp.style.display='block';tp.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tp.style.top=(e.clientY+14)+'px'};
+  svg.onpointerleave=()=>$('tip').style.display='none';
+  $('sfig').innerHTML=fig.map(a=>`<div>${esc(a[0])}<b>${esc(a[1])}</b></div>`).join('');
+}
 function scurve(F){
-  const ov=st.ov!==false,svg=$('scurve'),W=svg.clientWidth||900,H=ov?440:560,L=64,Rr=ov?60:16,T=16,B=30,TB=ov?H-B:330,G2=ov?T+40:360;svg.style.height=H+'px';
-  $('ovB').setAttribute('aria-pressed',ov);$('spB').setAttribute('aria-pressed',!ov);
+  const cv=cvOf();segv(cv);if(cv!=='ov'&&cv!=='sp')return alt(F,cv);
+  $('cvT').textContent=VT[cv];$('sleg').innerHTML=SLEG;
+  const ov=cv==='ov',svg=$('scurve'),W=svg.clientWidth||900,H=ov?440:560,L=64,Rr=ov?60:16,T=16,B=30,TB=ov?H-B:330,G2=ov?T+40:360;svg.style.height=H+'px';
   const ms=months.filter(m=>m>=st.from&&m<=st.to),n=Math.max(ms.length,1);
   const pm={},pg={};F.forEach(r=>{pm[r.m]=(pm[r.m]||0)+r.v;const o=pg[r.m]||={};o[r.g]=(o[r.g]||0)+r.v});
   let acc=0;const cum=ms.map(m=>acc+=(pm[m]||0));const total=acc;
@@ -403,7 +574,10 @@ $('to').onchange=e=>{st.to=e.target.value;if(st.to<st.from){st.from=st.to;$('fro
 $('src').onchange=e=>{st.src=e.target.value;draw()};
 $('q').oninput=e=>{st.q=e.target.value.trim();draw()};
 $('reset').onclick=()=>{Object.assign(st,{on:new Set(G.map(g=>g.n)),from:months[0],to:months.at(-1),src:'',q:'',open:null});$('from').value=st.from;$('to').value=st.to;$('src').value='';$('q').value='';draw()};
-$('ovB').onclick=()=>{st.ov=true;draw()};$('spB').onclick=()=>{st.ov=false;draw()};
+$('cvSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;st.cv=b.dataset.v;st.ov=st.cv!=='sp';draw()};
+$('scurve').onclick=e=>{const g=e.target.closest('[data-g]'),q=e.target.closest('[data-q]');
+  if(g){const n=g.dataset.g;st.on=(st.on.size===1&&st.on.has(n))?new Set(G.map(x=>x.n)):new Set([n]);draw()}
+  else if(q){const v=q.dataset.q;st.q=st.q===v?'':v;$('q').value=st.q;draw()}};
 $('vR').onclick=()=>{st.view='r';draw()};$('vP').onclick=()=>{st.view='p';draw()};
 $('rubT').onclick=e=>{const g=e.target.closest('[data-cg]'),u=e.target.closest('[data-ru]');if(g){const k=g.dataset.cg;st.cg.has(k)?st.cg.delete(k):st.cg.add(k);draw()}else if(u){const k=u.dataset.ru;st.or.has(k)?st.or.delete(k):st.or.add(k);draw()}};
 $('more').onclick=()=>{st.all=!st.all;draw()};
@@ -414,6 +588,154 @@ const isDark=()=>{const d=document.documentElement.dataset.theme;return d?d==='d
 const syncTheme=()=>{const k=isDark();document.documentElement.classList.toggle('dk',k);$('themeT').textContent=k?'Modo claro':'Modo oscuro';document.querySelector('meta[name=theme-color]').content=k?'#1d1a17':'#fef7e5'};
 $('theme').onclick=()=>{const n=isDark()?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('oygTheme',n)}catch(e){}syncTheme();draw()};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{syncTheme();draw()});syncTheme();
+// ===== Lecciones para la próxima obra (toda la obra, sin filtros) =====
+const LP={ini:'2023-05-18',fin:'2024-12-30',estFin:'2024-09-05',estDias:431,estReal:'2025-06-30',realFin:'2026-12-03',cyo:'2024-04',
+  rep:[['2024-01','2025-06-30'],['2024-05','2026-01-19'],['2024-07','2025-12-02'],['2024-09','2026-04-09'],['2025-02','2026-01-20']]};
+const TR=['3.3 Dirección de Obra','4.2 Cerco de obra y desratización','4.3 Seguro obra (RC)','4.4 Seguridad e Higiene','3.1 Gestoría','43 Varios'];
+const DY=s=>Date.parse((s.length===7?s+'-01':s)+'T12:00:00Z')/864e5,MD=30.4;
+const mEnd=m=>{const [y,mo]=m.split('-').map(Number);return Date.UTC(y,mo,0,12)/864e5};
+const fdt=d=>new Date(d*864e5).toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'UTC'});
+const fm=(d,y)=>{const t=new Date(d*864e5);return ML[t.getUTCMonth()]+'-'+String(t.getUTCFullYear()).slice(2)};
+const n1=v=>v.toLocaleString('es-AR',{maximumFractionDigits:1});
+const kk=v=>Math.abs(v)>=1e6?n1(v/1e6)+' M':f0(v/1000)+' k';
+function lecc(){
+  const C=R.filter(r=>r.m!=='2022'),s_=f=>C.filter(f).reduce((a,r)=>a+r.v,0);
+  const pI=DY(LP.ini),pF=DY(LP.fin),rF=DY(LP.realFin),planM=(pF-pI)/MD,realM=(rF-pI)/MD,atr=rF-pF,atrM=atr/MD;
+  const tc=s_(r=>TR.includes(r.ru)),tcM=tc/realM,cAtr=atrM*tcM,tcPost=s_(r=>TR.includes(r.ru)&&r.m>LP.fin.slice(0,7));
+  const last=LP.rep.at(-1),vsU=rF-DY(last[1]);
+  const byG={};R.forEach(r=>byG[r.g]=(byG[r.g]||0)+r.v);
+  const dv=G.map(g=>({g,d:(byG[g.n]||0)-g.t})).sort((a,b)=>b.d-a.d),net=dv.reduce((a,o)=>a+o.d,0),top2=dv[0].d+dv[1].d;
+  const rate=(a,b)=>{const ms=months.filter(m=>m>=a&&m<=b);return s_(r=>r.m>=a&&r.m<=b)/ms.length};
+  const r1=rate('2023-06','2024-03'),r2=rate(LP.cyo,'2026-03');
+  const pv={};R.forEach(r=>{const o=pv[r.p]||={v:0,n:0};o.v+=r.v;o.n++});const sm=Object.values(pv).filter(o=>o.v<5000),smN=sm.reduce((a,o)=>a+o.n,0);
+  let ac=0,m80='';months.forEach(m=>{if(m==='2022'){ac+=pm0[m]||0;return}ac+=pm0[m]||0;if(!m80&&ac>=TOT*.8)m80=m});
+  const tail=months.filter(m=>m>m80).length;
+  const card=(t,b,d,l,cl)=>`<div class="lc${cl?' '+cl:''}"><span class="lt">${t}</span><b class="num">${b}</b><p>${d}</p><p class="lx"><em>Para la próxima:</em> ${l}</p></div>`;
+  $('lcards').innerHTML=
+    card('Costo del atraso',`USD ${kk(cAtr)}`,
+      `<b>${f0(atr)} días</b> (${n1(atrM)} meses) después del fin previsto del ${fdt(pF)}, por <b>USD ${n1(tcM/1000)} k por mes</b> de costos que dependen del tiempo: dirección de obra, seguro, cerco, S&H, gestoría y varios. En esos rubros se pagaron <b>USD ${kk(tcPost)}</b> después del ${fdt(pF)}. Es un piso: no incluye el costo financiero ni las ventas postergadas.`,
+      `cada mes que se acorte la obra ahorra unos USD ${n1(tcM/1000)} k solo en estructura de obra.`,'hl')+
+    card('Duración',`${n1(realM)} meses contra ${n1(planM)}`,
+      `La obra duró ${n1(realM/planM)} veces lo previsto. El fin se reprogramó ${LP.rep.length} veces y la última, de ${ml(last[0])}, igual quedó <b>${f0(vsU)} días</b> corta. Ningún cronograma tenía línea base ni avance cargado.`,
+      'cargar línea base y avance físico mensual, y reprogramar contra ese avance, no solo mover la fecha de fin.')+
+    card('Estructura',`${f0(DY(LP.estReal)-DY(LP.estFin))} días tarde`,
+      `Fin previsto ${fdt(DY(LP.estFin))}, real ${fm(DY(LP.estReal))}. Hasta ${ml('2024-03')} la obra pagó <b>USD ${kk(r1)} por mes</b>; desde que entró C y O (${ml(LP.cyo)}), <b>USD ${kk(r2)} por mes</b>.`,
+      'pedir en el contrato de estructura un ritmo mensual (m³ o USD por mes) y medirlo desde el primer mes.')+
+    card('Desvío concentrado',`${Math.round(top2/net*100)} % en 2 grupos`,
+      `${dv[0].g.n} (+USD ${kk(dv[0].d)}) y ${dv[1].g.n} (+USD ${kk(dv[1].d)}) explican la mayor parte del desvío neto de USD ${kk(net)}. Los dos los hizo C y O, que cobró el ${Math.round((pv['C y O Construcciones']?.v||0)/TOT*100)} % de la obra.`,
+      'cerrar precio, tope o cómputo por partida con el contratista principal antes de empezar.')+
+    card('Cola larga',`${tail} meses para el último 20 %`,
+      `El 80 % del costo estaba pagado en ${ml(m80)}; el resto llevó ${tail} meses más. Terminaciones (+${Math.round((byG['Terminaciones']/GC['Terminaciones'].t-1)*100)} %) y Carpintería (+${Math.round((byG['Carpintería']/GC['Carpintería'].t-1)*100)} %) se pasaron en ese tramo.`,
+      'contratar carpinterías y terminaciones temprano, con fecha de fin, para que avancen en paralelo con la albañilería.')+
+    card('Proveedores chicos',`${sm.length} de ${Object.keys(pv).length}`,
+      `Proveedores de menos de USD 5 k: suman el ${n1(sm.reduce((a,o)=>a+o.v,0)/TOT*100)} % del costo pero generaron <b>${smN} de ${R.length} pagos</b> (${Math.round(smN/R.length*100)} %).`,
+      'agrupar compras chicas por rubro en pocos proveedores o en una caja chica de obra.');
+  gantt(pI,pF,rF);matrix(byG);tcost(pF);
+}
+const pm0={};R.forEach(r=>pm0[r.m]=(pm0[r.m]||0)+r.v);
+function tipW(svg,TT){svg.onpointermove=e=>{const el=e.target.closest('[data-t]'),tp=$('tip');if(!el){tp.style.display='none';return}tp.innerHTML=TT[el.dataset.t];tp.style.display='block';tp.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tp.style.top=(e.clientY+14)+'px'};svg.onpointerleave=()=>$('tip').style.display='none'}
+function gantt(pI,pF,rF){
+  const svg=$('lgantt'),W=svg.clientWidth||1100,sm=W<560,L=sm?100:150,Rr=12,T=40,rh=sm?30:30,TT=[],tt=x=>{TT.push(x);return TT.length-1};
+  const x0=DY('2023-01'),x1=DY('2027-01'),X=d=>L+(d-x0)/(x1-x0)*(W-L-Rr);
+  const gs=G.filter(g=>R.some(r=>r.g===g.n&&r.m!=='2022')).map(g=>{const rs=R.filter(r=>r.g===g.n&&r.m!=='2022').sort((a,b)=>a.m<b.m?-1:1),t=rs.reduce((a,r)=>a+r.v,0);let a=0,p10,p90;rs.forEach(r=>{a+=r.v;if(!p10&&a>=t*.1)p10=r.m;if(!p90&&a>=t*.9)p90=r.m});return {g,a:rs[0].m,b:rs.at(-1).m,p10,p90}}).sort((a,b)=>a.p10<b.p10?-1:1);
+  const rows=2+1+gs.length,H=T+rows*rh+30;let s='';
+  // bandas y años
+  s+=`<rect x="${X(pI)}" y="${T-6}" width="${X(pF)-X(pI)}" height="${rows*rh+6}" fill="var(--pos)" opacity=".07"/>`;
+  for(let y=2023;y<=2027;y++){const d=DY(y+'-01');s+=`<line x1="${X(d)}" x2="${X(d)}" y1="${T-6}" y2="${H-26}" stroke="var(--line)"/>`;if(y<2027)s+=`<text x="${X(d)+4}" y="${H-10}" font-size="11" fill="var(--mute)">${y}</text>`}
+  s+=`<line x1="${X(pF)}" x2="${X(pF)}" y1="${T-6}" y2="${H-26}" stroke="var(--pos)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${X(pF)-4}" y="${12}" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--pos)" transform="translate(0,${sm?14:0})">${sm?"Previsto":"Fin previsto"} ${fdt(pF)}</text>`;
+  s+=`<line x1="${X(rF)}" x2="${X(rF)}" y1="${T-6}" y2="${H-26}" stroke="var(--neg)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${X(rF)-4}" y="${12}" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--neg)">Fin real ${fdt(rF)}</text>`;
+  s+=`<line x1="${X(pF)}" x2="${X(rF)}" y1="${sm?33:26}" y2="${sm?33:26}" stroke="var(--neg)" stroke-width="1.2" marker-end="url(#ar)"/><text x="${sm?X(rF)-4:(X(pF)+X(rF))/2}" y="${sm?28:23}" text-anchor="${sm?"end":"middle"}" font-size="${sm?10:11.5}" font-weight="700" fill="var(--neg)">+${f0(rF-pF)} días</text>`;
+  s+=`<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8Z" fill="var(--neg)"/></marker></defs>`;
+  const lab=(i,t,b)=>`<text x="${L-8}" y="${T+i*rh+rh/2+4}" text-anchor="end" font-size="${sm?11:12}" ${b?'font-weight="700"':''} fill="var(--ink)">${esc(t)}</text>`;
+  const pv=(i,a,b,tp)=>`<rect x="${X(a)}" y="${T+i*rh+4}" width="${X(b)-X(a)}" height="8" rx="3" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="3 2" data-t="${tt(tp)}"/>`;
+  const rv=(i,a,b,c,d,tp)=>`<rect x="${X(a)}" y="${T+i*rh+14}" width="${Math.max(X(b)-X(a),2)}" height="11" rx="3" fill="${c}" stroke="${d}" data-t="${tt(tp)}"/>`;
+  // fila 0: obra
+  s+=lab(0,'Obra completa',1)+pv(0,pI,pF,`<b>Plan base (01/02/23)</b><br>${fdt(pI)} a ${fdt(pF)} · ${n1((pF-pI)/MD)} meses`)+rv(0,pI,rF,'var(--gold)','var(--gold2)',`<b>Real</b><br>${fdt(pI)} a ${fdt(rF)} · ${n1((rF-pI)/MD)} meses<br>Atraso: ${f0(rF-pF)} días`);
+  // fila 1: estructura
+  const eF=DY(LP.estFin),eI=eF-LP.estDias,eR=DY(LP.estReal),gh=GC['Hormigón'];
+  s+=lab(1,'Estructura',1)+pv(1,eI,eF,`<b>Plan hormigón (jun-23)</b><br>${fdt(eI)} a ${fdt(eF)} · ${LP.estDias} días`)+rv(1,DY('2023-06'),eR,gh.c,gh.d,`<b>Estructura real</b><br>jun-23 a ${fm(eR)} · ${f0(eR-eF)} días tarde<br>Indio hasta mar-24, C y O desde abr-24`);
+  // fila 2: reprogramaciones del fin
+  s+=lab(2,sm?'Reprogramac.':'Fin reprogramado',1);
+  const lx=[];LP.rep.forEach(([m,f],j)=>{const d=DY(f),cx=X(d);let ln=0;while(lx.some(o=>o.l===ln&&Math.abs(o.x-cx)<16))ln++;lx.push({x:cx,l:ln});const cy=T+2*rh+rh/2+(ln?7:-4),dl=d-pF;
+    s+=`<path d="M${cx},${cy-7}L${cx+7},${cy}L${cx},${cy+7}L${cx-7},${cy}Z" fill="var(--card)" stroke="var(--neg)" stroke-width="1.6" data-t="${tt(`<b>Reprogramación ${j+1}: ${ml(m)}</b><br>Nuevo fin: ${fdt(d)}<br>+${f0(dl)} días sobre el plan base`)}"/><text x="${cx}" y="${cy+3.5}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--neg)" pointer-events="none">${j+1}</text>`});
+  s+=`<line x1="${L}" x2="${W-Rr}" y1="${T+3*rh-2}" y2="${T+3*rh-2}" stroke="var(--line)"/>`;
+  gs.forEach((o,k)=>{const i=k+3,g=o.g,y=T+i*rh;
+    s+=`<text x="${L-8}" y="${y+rh/2+4}" text-anchor="end" font-size="12" fill="var(--ink)" data-g="${esc(g.n)}">${esc(g.n)}</text>`;
+    s+=`<rect x="${X(DY(o.a))}" y="${y+rh/2-1.5}" width="${X(mEnd(o.b))-X(DY(o.a))}" height="3" fill="${g.d}" opacity=".45"/>`;
+    s+=`<rect x="${X(DY(o.p10))}" y="${y+8}" width="${X(mEnd(o.p90))-X(DY(o.p10))}" height="${rh-16}" rx="3" fill="${g.c}" stroke="${g.d}" data-t="${tt(`<b>${esc(g.n)}</b><br>Primer pago ${ml(o.a)} · último ${ml(o.b)}<br>Del 10 % al 90 % de su costo: ${ml(o.p10)} a ${ml(o.p90)}<br>${f0(Math.max(0,mEnd(o.p90)-Math.max(DY(o.p10),pF)))} días de esa ventana después del fin previsto`)}"/>`});
+  svg.style.height=H+'px';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;tipW(svg,TT);
+}
+function matrix(byG){
+  const svg=$('lmat'),W=svg.clientWidth||540,H=380,L=52,Rr=16,T=16,B=40,TT=[],tt=x=>{TT.push(x);return TT.length-1};
+  const gs=G.filter(g=>g.t>0&&byG[g.n]).map(g=>({g,w:byG[g.n]/TOT*100,d:(byG[g.n]/g.t-1)*100,u:byG[g.n]-g.t}));
+  const yMax=60,yMin=-40,xMax=Math.ceil(Math.max(...gs.map(o=>o.w))/5)*5+2,X=v=>L+v/xMax*(W-L-Rr),Y=v=>T+(yMax-Math.max(yMin,Math.min(yMax,v)))/(yMax-yMin)*(H-T-B);
+  const avgW=100/gs.length,tot=(TOT/TGT-1)*100,mxU=Math.max(...gs.map(o=>Math.abs(o.u)));let s='';
+  s+=`<rect x="${X(avgW)}" y="${T}" width="${X(xMax)-X(avgW)}" height="${Y(tot)-T}" fill="var(--neg)" opacity=".07"/><text x="${W-Rr-6}" y="${T+14}" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--neg)">Controlar primero</text>`;
+  for(let v=yMin;v<=yMax;v+=20)s+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v>0?'+':''}${v} %</text>`;
+  for(let v=0;v<=xMax;v+=5)s+=`<text x="${X(v)}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="var(--mute)">${v} %</text>`;
+  s+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(tot)}" y2="${Y(tot)}" stroke="var(--neg)" stroke-dasharray="5 4"/><text x="${L+4}" y="${Y(tot)-5}" font-size="11" fill="var(--neg)">Desvío de toda la obra +${n1(tot)} %</text>`;
+  s+=`<line x1="${X(avgW)}" x2="${X(avgW)}" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="3 4"/>`;
+  s+=`<text x="${(L+W-Rr)/2}" y="${H-6}" text-anchor="middle" font-size="11.5" fill="var(--mute)">Peso en el costo de la obra →</text>`;
+  const pl=[];gs.sort((a,b)=>Math.abs(b.u)-Math.abs(a.u)).forEach(o=>{const r=6+18*Math.sqrt(Math.abs(o.u)/mxU),cx=X(o.w),cy=Y(o.d),cl=o.d>yMax;
+    const lt=o.g.n+(cl?` (+${Math.round(o.d)} % ↑)`:''),lw=lt.length*6.6,lf=cx+r+4+lw>W-Rr;let lx2=lf?cx-r-4:cx+r+4,ly=cy+4;
+    const hit=()=>pl.some(q=>Math.abs(q.y-ly)<13&&(lf?lx2-lw:lx2)<q.x2&&(lf?lx2:lx2+lw)>q.x1);let tr=0;while(hit()&&tr++<8)ly+=13;pl.push({y:ly,x1:lf?lx2-lw:lx2,x2:lf?lx2:lx2+lw});
+    s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${o.g.c}" stroke="${o.g.d}" stroke-width="1.5" opacity=".9" data-g="${esc(o.g.n)}" data-t="${tt(`<b>${esc(o.g.n)}</b><br>Peso: ${n1(o.w)} % del costo<br>Desvío: ${o.d>0?'+':''}${n1(o.d)} % · ${o.u>0?'+':'−'}USD ${f0(Math.abs(o.u))}`)}"/>`;
+  pl.at(-1).s=`<text x="${lx2}" y="${ly}" text-anchor="${lf?'end':'start'}" font-size="11.5" fill="var(--ink)" pointer-events="none">${esc(lt)}</text>`});
+  s+=pl.map(q=>q.s).join('');
+  svg.style.height=H+'px';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;tipW(svg,TT);
+}
+function tcost(pF){
+  const svg=$('ltc'),W=svg.clientWidth||540,sm=W<560,H=380,L=52,Rr=52,T=24,B=30,TT=[],tt=x=>{TT.push(x);return TT.length-1};
+  const ms=months.filter(m=>m!=='2022'),pmT={};R.forEach(r=>{if(TR.includes(r.ru)&&r.m!=='2022')pmT[r.m]=(pmT[r.m]||0)+r.v});
+  let a=0;const cum=ms.map(m=>a+=(pmT[m]||0)),n=ms.length,cw=(W-L-Rr)/n,x=i=>L+(i+.5)*cw,tot=a;
+  const mb=Math.max(...ms.map(m=>pmT[m]||0))*1.15,yb=v=>H-B-v/mb*(H-B-T),yc=v=>H-B-v/(tot*1.1)*(H-B-T);
+  const iF=ms.indexOf(LP.fin.slice(0,7)),post=tot-cum[iF];let s='';
+  s+=`<rect x="${L+(iF+1)*cw}" y="${T}" width="${W-Rr-L-(iF+1)*cw}" height="${H-B-T}" fill="var(--neg)" opacity=".07"/>`;
+  const nk=m=>{const b=Math.pow(10,Math.floor(Math.log10(m/4)));return [1,2,2.5,5,10].map(v=>v*b).find(v=>m/v<=5)};for(let v=0,k=nk(mb);v<=mb;v+=k)s+=`<line x1="${L}" x2="${W-Rr}" y1="${yb(v)}" y2="${yb(v)}" stroke="var(--line)"/><text x="${L-6}" y="${yb(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${f0(v/1000)} k</text>`;
+  [0,.25,.5,.75,1].forEach(p=>s+=`<text x="${W-Rr+6}" y="${yc(tot*p)+4}" font-size="11" fill="var(--gold2)">${f0(tot*p/1000)} k</text>`);
+  ms.forEach((m,i)=>{const v=pmT[m]||0;if(v)s+=`<rect x="${x(i)-cw*.35}" y="${yb(v)}" width="${cw*.7}" height="${H-B-yb(v)}" rx="1.5" fill="var(--mute)" opacity=".55" data-t="${tt(`<b>${ml(m)}</b><br>Costos de tiempo del mes: USD ${f0(v)}<br>Acumulado: USD ${f0(cum[i])}`)}"/>`;
+    if(m.endsWith('-01'))s+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--mute)">${m.slice(0,4)}</text>`});
+  s+=`<polyline points="${cum.map((c,i)=>`${x(i)},${yc(c)}`).join(' ')}" fill="none" stroke="var(--gold)" stroke-width="2.5"/>`;
+  s+=`<line x1="${L+(iF+1)*cw}" x2="${L+(iF+1)*cw}" y1="${T}" y2="${H-B}" stroke="var(--pos)" stroke-dasharray="5 4"/><text x="${sm?W-Rr-4:L+(iF+1)*cw+6}" y="${T+12}" text-anchor="${sm?"end":"start"}" font-size="11.5" font-weight="600" fill="var(--neg)">${sm?"Después: USD "+kk(post):"Después del fin previsto: USD "+f0(post)}</text>`;
+  svg.style.height=H+'px';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;tipW(svg,TT);
+}
+$('lgantt').onclick=$('lmat').onclick=e=>{const g=e.target.closest('[data-g]');if(!g)return;st.on=new Set([g.dataset.g]);draw();$('curva').scrollIntoView({behavior:'smooth'})};
+let lw=0;new ResizeObserver(()=>{const w=$('lecciones').clientWidth;if(w!==lw){lw=w;lecc()}}).observe($('lecciones'));
+
+// ===== Revisiones de costo y plazo (Cash 13/02, 29/04, 14/09/26; Control presupuestario; cronogramas 08_Cronogramas) =====
+const RV={tg:2524596,
+ c:[['2026-02-13','Cash 13/02',2582516],['2026-02-28','Control 28/02',2503662],['2026-03-31','Control 31/03',2489393],['2026-04-29','Cash 29/04',2721252],['2026-09-14','Cash 14/09',2767076],['2026-12-20','Informe 20/12',null]],
+ t:[['2023-05-18','Plan base','2024-12-30','k'],['2024-01-29','Cron. 29/01/24','2025-06-30','k'],['2024-05-15','Cron. 15/05/24','2026-01-19','k'],['2024-07-22','Cron. 22/07/24','2025-12-02','k'],['2024-09-03','Cron. 03/09/24','2026-04-09','k'],['2025-03-14','C y O 14/03/25','2026-01-20','k'],['2025-04-27','Project 27/04/25','2025-11-04','k'],['2026-02-13','Cash 13/02','2026-06-30','c'],['2026-04-29','Cash 29/04','2026-07-31','c'],['2026-09-14','Cash 14/09','2026-09-30','c']],
+ real:'2026-12-03'};
+function revs(){
+  const tot=R.reduce((a,r)=>a+r.v,0),paid=d=>R.filter(r=>r.m==='2022'||r.m<=d.slice(0,7)).reduce((a,r)=>a+r.v,0);
+  const sm=$('revis').clientWidth<640,fs=sm?10:11;
+  // costo
+  let W=$('rvC').parentNode.clientWidth||500,H=260,L=sm?40:52,Rr=8,T=22,B=sm?40:34,n=RV.c.length,bw=(W-L-Rr)/n,ym=3e6,y=v=>T+(H-T-B)*(1-v/ym);
+  let s='';for(const v of [0,1e6,2e6,3e6])s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="${fs}" fill="var(--mute)">${v/1e6} M</text>`;
+  RV.c.forEach(([d,l,e],i)=>{const x=L+bw*i+bw/2,p=paid(d),ev=e??tot,dv=(ev/RV.tg-1)*100,bx=Math.min(bw*.5,38);
+    s+=`<g><title>${l}: estimado USD ${f0(ev)} (${dv>=0?'+':'−'}${Math.abs(dv).toFixed(1).replace('.',',')} % contra target) · pagado a la fecha USD ${f0(p)}</title><rect x="${x-bx/2}" y="${y(p)}" width="${bx}" height="${y(0)-y(p)}" rx="4" fill="var(--line)"/>`+
+    `<circle cx="${x}" cy="${y(ev)}" r="6" fill="var(--gold)" stroke="var(--card)" stroke-width="2"/><text x="${x}" y="${y(ev)-11}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${dv>0?'var(--neg)':'var(--pos)'}">${dv>=0?'+':'−'}${Math.abs(dv).toFixed(1).replace('.',',')} %</text>`+
+    `<text x="${x}" y="${H-B+14}" text-anchor="middle" font-size="${fs}" fill="var(--ink)">${sm?l.split(' ')[0].replace('Control','Ctrl.').replace('Informe','Inf.'):l.split(' ')[0]}</text><text x="${x}" y="${H-B+27}" text-anchor="middle" font-size="${fs}" fill="var(--mute)">${l.split(' ')[1]}</text></g>`});
+  s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(RV.tg)}" y2="${y(RV.tg)}" stroke="var(--neg)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  s+=`<polyline fill="none" stroke="var(--gold)" stroke-width="2" points="${RV.c.map(([d,l,e],i)=>`${L+bw*i+bw/2},${y(e??tot)}`).join(' ')}"/>`;
+  // redraw circles on top
+  $('rvC').setAttribute('viewBox',`0 0 ${W} ${H}`);$('rvC').setAttribute('height',H);$('rvC').innerHTML=s;
+  $('rvC').querySelectorAll('g').forEach(g=>$('rvC').appendChild(g));
+  // plazo
+  W=$('rvT').parentNode.clientWidth||500;n=RV.t.length;bw=(W-L-Rr)/n;
+  const d0=DY('2024-07-01'),d1=DY('2027-01-31'),yt=d=>T+(H-T-B)*(1-(DY(d)-d0)/(d1-d0));
+  s='';for(const t of ['2024-07','2025-01','2025-07','2026-01','2026-07','2027-01'])s+=`<line x1="${L}" x2="${W-Rr}" y1="${yt(t)}" y2="${yt(t)}" stroke="var(--line)"/><text x="${L-6}" y="${yt(t)+4}" text-anchor="end" font-size="${fs}" fill="var(--mute)">${ML[+t.slice(5)-1]}-${t.slice(2,4)}</text>`;
+  s+=`<line x1="${L}" x2="${W-Rr}" y1="${yt(RV.real)}" y2="${yt(RV.real)}" stroke="var(--ink)" stroke-width="2"/>`;
+  s+=`<polyline fill="none" stroke="var(--gold)" stroke-width="2" points="${RV.t.map(([r,l,f],i)=>`${L+bw*i+bw/2},${yt(f)}`).join(' ')}"/>`;
+  RV.t.forEach(([r,l,f,k],i)=>{const x=L+bw*i+bw/2,yy=yt(f),gap=Math.round(DY(RV.real)-DY(f)),sh=k==='k'?`<rect x="${x-5}" y="${yy-5}" width="10" height="10" transform="rotate(45 ${x} ${yy})" fill="var(--gold)" stroke="var(--card)" stroke-width="2"/>`:`<circle cx="${x}" cy="${yy}" r="6" fill="var(--mute)" stroke="var(--card)" stroke-width="2"/>`;
+    s+=`<g><title>${l} (revisión del ${fdt(DY(r))}): fin previsto ${fdt(DY(f))} · ${gap>0?gap+' días antes del fin real':'después del fin real'}</title>${sh}`+(sm&&i%2?'':`<text x="${x}" y="${yy-10}" text-anchor="middle" font-size="${fs}" fill="var(--ink)">${fm(DY(f))}</text>`)+
+    (sm&&i%2?'':`<text x="${x}" y="${H-B+14}" text-anchor="middle" font-size="${fs-1}" fill="var(--mute)">${fm(DY(r))}</text>`)+'</g>'});
+  s+=`<text x="${L+4}" y="${yt(RV.real)-6}" text-anchor="start" font-size="${fs}" font-weight="700" fill="var(--ink)">fin real</text><text x="${L}" y="${H-4}" font-size="${fs-1}" fill="var(--mute)">Fecha de cada revisión →</text>`;
+  $('rvT').setAttribute('viewBox',`0 0 ${W} ${H}`);$('rvT').setAttribute('height',H);$('rvT').innerHTML=s;
+}
+let rvw=0;new ResizeObserver(()=>{const w=$('revis').clientWidth;if(w!==rvw){rvw=w;revs()}}).observe($('revis'));
+
 const ro=new ResizeObserver(()=>scurve(R.filter(r=>pass(r))));ro.observe($('scurve'));
 draw();
 }
