@@ -833,5 +833,50 @@ $('lim').innerHTML=[
 ].map(x=>`<div><b>${x[0]}.</b> ${x[1]}</div>`).join('');
 })();
 </script>
+<style>
+.tgrp{position:relative;margin-bottom:16px;scroll-margin-top:72px}
+.tgrp>.tgh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 8px}
+.tgrp>.tgh h2{margin:0;font-size:20px}
+.tgrp .seg{margin-bottom:12px}
+.tgrp .tp{position:relative}
+.tgrp .tp.hid{position:absolute;left:0;right:0;top:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none}
+.tgrp .tp>section,.tgrp .tp>.card,.tgrp .tp>.grid2{margin:0!important}
+.tgrp .card{background:var(--card)!important}
+</style>
+<script>
+// ===== Agrupación en pestañas (como el selector de la Curva S) =====
+(()=>{const $=i=>document.getElementById(i);
+const L=$('lecciones'),R1=$('respaldo'),C=$('contratos');
+const lc=[...L.children].filter(e=>e.matches('.card,.grid2'));
+const rc=[...R1.children].filter(e=>e.matches('.card'));
+const cc=[...C.children].filter(e=>e.matches('.card'));
+L.classList.remove('card');L.classList.add('card');
+const GR=[
+ ['g-costo','Costo y contratos',[['Costo contra target',$('rubros')],['Contrato contra pagado',cc[0]],['Estimado por rubro',cc[1]]]],
+ ['g-lecc','Lecciones y plazo',[['Lecciones',L],['Plan contra real',lc[0]],['Revisiones de costo y plazo',lc[1]],['Dónde controlar y costo del tiempo',lc[2]]]],
+ ['g-resp','Rubros y respaldo',[['Por rubro',$('proveedores')],['Respaldo documental',rc[0]],['Certificado contra pagado',rc[1]],['Pagos y documentos por mes',rc[2]]]],
+ ['g-falt','Faltantes y fuentes',[['Qué permite la información',rc[3]],['Pisos abr–jul 2026',$('pisos')],['De dónde sale cada número',$('fuentes')]]]];
+const anchor=$('rubros');const grp={};
+for(const [id,t,ps] of GR){
+  const g=document.createElement('section');g.className='tgrp';g.id=id;
+  g.innerHTML=`<div class="tgh"><h2>${t}</h2></div><div class="seg segv" role="tablist" aria-label="${t}"></div>`;
+  const bar=g.querySelector('.seg');
+  ps.forEach(([l,el],i)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('role','tab');b.setAttribute('aria-pressed',i===0);bar.appendChild(b);
+    const w=document.createElement('div');w.className='tp'+(i?' hid':'');w.setAttribute('role','tabpanel');g.appendChild(w);grp[id]=g;
+    b.onclick=()=>show(g,i)});
+  (id==='g-falt'?$('documentos'):anchor).before(g);
+  ps.forEach(([l,el],i)=>g.querySelectorAll(':scope>.tp')[i].appendChild(el));
+}
+// ordenar: costo, lecciones, rubros/respaldo, faltantes antes de documentos
+const doc=$('documentos');['g-costo','g-lecc','g-resp','g-falt'].forEach(id=>doc.before(grp[id]));
+[R1,C].forEach(e=>{if(!e.children.length)e.remove()});
+function show(g,i){g.querySelectorAll(':scope>.seg button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));g.querySelectorAll(':scope>.tp').forEach((p,j)=>p.classList.toggle('hid',j!==i));dispatchEvent(new Event('resize'))}
+function go(h){const t=h&&document.getElementById(h.slice(1));if(!t)return;const p=t.closest('.tp');if(p){const g=p.closest('.tgrp');show(g,[...g.querySelectorAll(':scope>.tp')].indexOf(p));g.scrollIntoView()}}
+addEventListener('hashchange',()=>go(location.hash));if(location.hash)go(location.hash);
+const nav=document.querySelector('nav.nav'),thm=$('theme');
+nav.querySelectorAll('a').forEach(a=>a.remove());
+[['#resumen','Resumen'],['#curva','Curva S'],['#g-costo','Costo y contratos'],['#g-lecc','Lecciones y plazo'],['#g-resp','Rubros y respaldo'],['#g-falt','Faltantes y fuentes'],['#documentos','Documentos']].forEach(([h,t])=>{const a=document.createElement('a');a.href=h;a.textContent=t;nav.insertBefore(a,thm)});
+})();
+</script>
 </body>
 </html>
